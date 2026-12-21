@@ -52,7 +52,7 @@
     .guide-pill { display: none; }
     .main { flex-direction: column; overflow-y: auto; padding-bottom: 195px; }
     .col-cat, .col-menu, .col-cart { width: 100%; border-right: none; height: auto; }
-    .col-cat { position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+    .col-cat { position: static; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
     #catList { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; padding: 6px 8px; overflow: visible; }
     .cat-btn { padding: 7px 6px; font-size: 12px; text-align: center; white-space: normal; line-height: 1.2; }
     #itemGrid { grid-template-columns: 1fr; overflow-y: visible; }
@@ -288,9 +288,11 @@ function renderCats() {
 function renderItems() {
   var grid = document.getElementById("itemGrid");
   grid.innerHTML = "";
+  var itemCount = 0;
   for (var i = 0; i < MENU.length; i++) {
     var m = MENU[i];
     if (m.cat !== curCat) continue;
+    itemCount++;
     var card = document.createElement("div");
     card.className = "card";
     var nm = document.createElement("div");
@@ -313,6 +315,9 @@ function renderItems() {
     card.appendChild(row);
     grid.appendChild(card);
   }
+  var mHdr = document.querySelector(".col-menu .col-hdr");
+if (mHdr) mHdr.textContent = "2. " + curCat.toUpperCase() + " (Nhóm gồm " + itemCount + " món — Vuốt lên để xem thêm)";
+
 }
 
 function addCart(name, sz, price) {
