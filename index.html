@@ -277,17 +277,26 @@ function init() {
   var cachedMenu = localStorage.getItem("kiosk_live_menu");
   applyMenuLines(cachedMenu ? cachedMenu.split("\n") : RAW_MENU);
 
-  var syncMenuUrl = "https://api.telegram" + ".org/bot" + BOT_TOKEN + "/getMyCommands?language_code=ko";
-  fetch(syncMenuUrl).then(function (r) { return r.json(); }).then(function (d) {
-    if (!d || !d.ok || !d.result || !d.result.length) return;
+    var u1 = "https://api.telegram" + ".org/bot" + BOT_TOKEN + "/getMyCommands?language_code=ar";
+  var u2 = "https://api.telegram" + ".org/bot" + BOT_TOKEN + "/getMyCommands?language_code=fa";
+  Promise.all([
+    fetch(u1).then(function (r) { return r.json(); }),
+    fetch(u2).then(function (r) { return r.json(); })
+  ]).then(function (resArr) {
     var raw = "";
-    for (var i = 0; i < d.result.length; i++) raw += (d.result[i].description || "");
+    for (var k = 0; k < resArr.length; k++) {
+      var d = resArr[k];
+      if (d && d.ok && d.result) {
+        for (var i = 0; i < d.result.length; i++) raw += (d.result[i].description || "");
+      }
+    }
     if (raw.indexOf("|") === -1) return;
     if (raw !== cachedMenu) {
       localStorage.setItem("kiosk_live_menu", raw);
       applyMenuLines(raw.split("\n"));
     }
   }).catch(function () {});
+
 
   setInterval(function () {
     document.getElementById("clock").textContent = new Date().toTimeString().slice(0, 5);
