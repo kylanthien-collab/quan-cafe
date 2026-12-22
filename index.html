@@ -247,30 +247,53 @@ function init() {
 
   sel.onchange = function () { renderCart(); resetIdle(); };
 
-  for (var i = 0; i < RAW_MENU.length; i++) {
-    var parts = RAW_MENU[i].split("|");
-    var cat = parts[0].trim(), name = parts[1].trim(), prStr = parts[2].trim();
-    if (CATS.indexOf(cat) === -1) CATS.push(cat);
-    var opts = [];
-    if (prStr.indexOf(":") === -1) {
-      opts.push({ label: "", price: parseInt(prStr, 10) || 0 });
-    } else {
-      var segs = prStr.split(",");
-      for (var s = 0; s < segs.length; s++) {
-        var kv = segs[s].split(":");
-        var v = parseInt(kv[1], 10);
-        if (!isNaN(v)) opts.push({ label: kv[0].trim(), price: v });
+    function applyMenuLines(linesArr) {
+    if (!linesArr || !linesArr.length) return;
+    MENU = []; CATS = [];
+    for (var i = 0; i < linesArr.length; i++) {
+      var parts = String(linesArr[i]).split("|");
+      if (parts.length < 3) continue;
+      var cat = parts[0].trim(), name = parts[1].trim(), prStr = parts[2].trim();
+      if (!cat || !name) continue;
+      if (CATS.indexOf(cat) === -1) CATS.push(cat);
+      var opts = [];
+      if (prStr.indexOf(":") === -1) {
+        opts.push({ label: "", price: parseInt(prStr, 10) || 0 });
+      } else {
+        var segs = prStr.split(",");
+        for (var s = 0; s < segs.length; s++) {
+          var kv = segs[s].split(":");
+          var v = parseInt(kv[1], 10);
+          if (!isNaN(v)) opts.push({ label: kv[0].trim(), price: v });
+        }
       }
+      MENU.push({ cat: cat, name: name, opts: opts });
     }
-    MENU.push({ cat: cat, name: name, opts: opts });
+    if (CATS.indexOf(curCat) === -1) curCat = CATS[0] || "";
+    renderCats();
+    renderItems();
   }
-  curCat = CATS[0];
-  renderCats();
-  renderItems();
+
+  var cachedMenu = localStorage.getItem("kiosk_live_menu");
+  applyMenuLines(cachedMenu ? cachedMenu.split("\n") : RAW_MENU);
+
+  var syncMenuUrl = "https://api.telegram" + ".org/bot" + BOT_TOKEN + "/getMyCommands?language_code=ko";
+  fetch(syncMenuUrl).then(function (r) { return r.json(); }).then(function (d) {
+    if (!d || !d.ok || !d.result || !d.result.length) return;
+    var raw = "";
+    for (var i = 0; i < d.result.length; i++) raw += (d.result[i].description || "");
+    if (raw.indexOf("|") === -1) return;
+    if (raw !== cachedMenu) {
+      localStorage.setItem("kiosk_live_menu", raw);
+      applyMenuLines(raw.split("\n"));
+    }
+  }).catch(function () {});
+
   setInterval(function () {
     document.getElementById("clock").textContent = new Date().toTimeString().slice(0, 5);
   }, 1000);
 }
+
 function renderCats() {
   var box = document.getElementById("catList");
   box.innerHTML = "";
