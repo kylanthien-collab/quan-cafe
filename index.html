@@ -437,14 +437,61 @@ function checkSacomPaid(code, tbl, total) {
     setTimeout(function () { finishAndReset(tbl); }, 15000);
   });
 }
+var SHOP_LAT = 10.870660;
+var SHOP_LNG = 106.794225;
+var MAX_DIST_M = 100;
+
+function calcDistMeters(lat1, lon1, lat2, lon2) {
+  var R = 6371000;
+  var dLat = (lat2 - lat1) * Math.PI / 180;
+  var dLon = (lon2 - lon1) * Math.PI / 180;
+  var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
 function submitOffline(mode) {
   var tbl = getCurTbl();
   var cList = cartsByTbl[tbl] || [];
   var total = calcTotal(tbl);
   if (!cList.length) return alert("Bàn này chưa chọn món!");
+
+  var isQrTable = /[?&]ban=/i.test(window.location.search);
+  if (!isQrTable) return doSendOfflineOrder(mode, tbl, total);
+
+  if (!navigator.geolocation) {
+    return alert("⚠️ Trình duyệt không hỗ trợ định vị GPS. Vui lòng chọn 'Quét QR Trả Trước' hoặc đặt tại quầy!");
+  }
+
+  var box = document.getElementById("qrBody");
+  box.innerHTML = "<h3 style='margin:10px 0;color:#0f766e'>📍 Đang xác nhận bạn đang ngồi tại quán...</h3><p style='font-size:13px;color:#475569'>Vui lòng bấm <b>Cho phép (Allow)</b> nếu điện thoại hỏi quyền Vị trí.</p>";
+  document.getElementById("qrModal").style.display = "flex";
+
+  navigator.geolocation.getCurrentPosition(
+    function (pos) {
+      var dist = Math.round(calcDistMeters(pos.coords.latitude, pos.coords.longitude, SHOP_LAT, SHOP_LNG));
+      if (dist > MAX_DIST_M) {
+        box.innerHTML = "<h3 style='color:#b91c1c;margin:0 0 8px'>🚫 BẠN ĐANG Ở NGOÀI QUÁN (" + dist + "m)</h3>"
+          + "<p style='font-size:14px;line-height:1.45'>Hình thức <b>Trả tiền mặt / Uống xong trả tiền</b> chỉ áp dụng khi bạn đang ngồi tại quán (bán kính " + MAX_DIST_M + "m).<br><br>Nếu đang ở xa đặt trước, bạn vui lòng bấm <b>Quét QR Trả Trước</b> nhé!</p>"
+          + "<button class='p-btn p-later' style='width:100%;margin-top:8px' onclick='document.getElementById(\"qrModal\").style.display=\"none\"'>Đã hiểu</button>";
+        return;
+      }
+      doSendOfflineOrder(mode, tbl, total);
+    },
+    function () {
+      box.innerHTML = "<h3 style='color:#b91c1c;margin:0 0 8px'>⚠️ CHƯA BẬT ĐỊNH VỊ (GPS)</h3>"
+        + "<p style='font-size:14px;line-height:1.45'>Để chống đặt nhầm bàn từ xa, vui lòng <b>Bật Vị trí (GPS)</b> và cho phép trình duyệt truy cập vị trí, hoặc chọn <b>Quét QR Trả Trước</b>!</p>"
+        + "<button class='p-btn p-later' style='width:100%;margin-top:8px' onclick='document.getElementById(\"qrModal\").style.display=\"none\"'>Đóng</button>";
+    },
+    { enableHighAccuracy: true, timeout: 8000, maximumAge: 15000 }
+  );
+}
+
+function doSendOfflineOrder(mode, tbl, total) {
   var code = nextOrderCode();
   var timeStr = new Date().toTimeString().slice(0, 5);
-  pushOrderToCounter(code, tbl, total, mode, false, 0, timeStr);
+  pushOrderToCounter(code, tbl, total, mode, false, timeStr);
   var msg = mode === "CASH"
     ? "Mời bạn tới quầy thanh toán tiền mặt <b>" + total.toLocaleString("vi-VN") + "đ</b> cho đơn <b>" + code + " (" + tbl + ")</b>!"
     : "Đã mở bàn <b>" + tbl + "</b> (Đơn <b>" + code + "</b>). Mời bạn về bàn, uống xong thanh toán tại quầy!";
@@ -455,6 +502,7 @@ function submitOffline(mode) {
   document.getElementById("qrModal").style.display = "flex";
   setTimeout(function () { finishAndReset(tbl); }, 8000);
 }
+
 
 function pushOrderToCounter(code, tbl, total, mode, hasParking4k, extra, timeStr) {
   var cList = cartsByTbl[tbl] || [];
