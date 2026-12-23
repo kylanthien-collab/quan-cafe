@@ -422,6 +422,8 @@ function startPay(mode) {
     + "<div id='payStatus' style='font-weight:700;color:#1565c0;margin:8px 0'>⏳ Đang chờ ngân hàng báo nhận tiền...</div>"
     + "<button class='p-btn' style='background:#6b7280;width:100%' onclick='cancelPay()'>Hủy / Quay lại chọn món</button>";
   document.getElementById("qrModal").style.display = "flex";
+  var nowInit = new Date().toTimeString().slice(0, 5);
+  pushOrderToCounter(code, tbl, total, "PENDING_QR", false, nowInit);
 
   if (pollTimer) clearInterval(pollTimer);
   pollTimer = setInterval(function () { checkSacomPaid(code, tbl, total); }, 3500);
@@ -448,7 +450,7 @@ function checkSacomPaid(code, tbl, total) {
     clearInterval(pollTimer);
     var extra = paidAmt - total;
     var hasParking4k = (extra === 4000);
-    pushOrderToCounter(code, tbl, total, "QR", hasParking4k, extra, timeStr);
+    pushOrderToCounter(code, tbl, total, "QR_CONFIRM", hasParking4k, extra, timeStr);
 
     var box = document.getElementById("qrBody");
     var html = "<h2 style='color:#2e7d32;margin:0 0 6px'>✅ THANH TOÁN THÀNH CÔNG!</h2>"
