@@ -1,8 +1,8 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>Self-Order Cafe</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: system-ui, -apple-system, sans-serif; }
@@ -15,16 +15,16 @@
   .col-cat { width: 18%; background: #ffffff; border-right: 1px solid #d1d5db; display: flex; flex-direction: column; }
   .col-hdr { padding: 7px 6px; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .3px; text-align: center; background: #e5e7eb; color: #1f2937; border-bottom: 1px solid #d1d5db; }
   #catList { flex: 1; overflow-y: auto; padding: 6px; display: flex; flex-direction: column; gap: 5px; }
-  .cat-btn { border: none; background: #f3f4f6; color: #1f2937; padding: 10px 8px; border-radius: 8px; text-align: left; font-weight: 700; font-size: 13px; }
+  .cat-btn { border: none; background: #f3f4f6; color: #1f2937; padding: 10px 8px; border-radius: 8px; text-align: left; font-weight: 700; font-size: 13px; cursor: pointer; }
   .cat-btn.active { background: #047857; color: #fff; }
 
   /* Cột 2: Danh sách món & size */
   .col-menu { width: 51%; background: #f8fafc; border-right: 1px solid #d1d5db; display: flex; flex-direction: column; }
   #itemGrid { flex: 1; overflow-y: auto; padding: 8px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; align-content: start; }
-  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
   .card-name { font-weight: 800; font-size: 14px; margin-bottom: 6px; color: #0f172a; }
-  .sz-row { display: flex; gap: 6px; }
-  .sz-btn { flex: 1; border: none; background: #047857; color: #fff; padding: 8px 4px; border-radius: 7px; font-weight: 800; font-size: 12px; }
+  .sz-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .sz-btn { flex: 1; border: none; background: #047857; color: #fff; padding: 8px 4px; border-radius: 7px; font-weight: 800; font-size: 12px; cursor: pointer; }
   .sz-btn.alt { background: #1d4ed8; }
 
   /* Cột 3: Chọn bàn & Thanh toán */
@@ -36,10 +36,10 @@
   .c-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 2px; border-bottom: 1px solid #f1f5f9; font-size: 12px; }
   .c-info { flex: 1; padding-right: 4px; }
   .c-qty { display: flex; align-items: center; gap: 5px; }
-  .q-b { width: 24px; height: 24px; border-radius: 6px; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: 900; font-size: 14px; }
-  .tot-bar { display: flex; justify-content: space-between; align-items: center; font-weight: 900; font-size: 15px; padding: 6px 2px; }
+  .q-b { width: 24px; height: 24px; border-radius: 6px; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: 900; font-size: 14px; cursor: pointer; }
+  .tot-bar { display: flex; justify-content: space-between; font-weight: 900; font-size: 15px; padding: 6px 2px; }
   .pay-btns { display: flex; flex-direction: column; gap: 5px; }
-  .p-btn { border: none; border-radius: 8px; padding: 9px 6px; font-weight: 800; font-size: 12px; color: #fff; text-align: center; }
+  .p-btn { border: none; border-radius: 8px; padding: 9px 6px; font-weight: 800; font-size: 12px; color: #fff; text-align: center; cursor: pointer; }
   .p-qr { background: #1d4ed8; }
   .p-cash { background: #ea580c; }
   .p-later { background: #047857; }
@@ -48,557 +48,506 @@
   #qrBody { background: #fff; border-radius: 14px; padding: 14px; max-width: 380px; width: 100%; text-align: center; }
   .qr-img { width: 210px; height: 210px; object-fit: contain; margin: 4px auto; display: block; }
   .ticket { background: #ecfdf5; border: 2px dashed #059669; border-radius: 10px; padding: 10px; margin-top: 8px; color: #065f46; }
-    @media (max-width: 768px) {
+
+  @media (max-width: 768px) {
     .guide-pill { display: none; }
-    .main { flex-direction: column; overflow-y: auto; padding-bottom: 195px; }
+    .main { flex-direction: column; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 360px; }
     .col-cat, .col-menu, .col-cart { width: 100%; border-right: none; height: auto; }
-    .col-cat { position: static; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+    .col-cat { position: static; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
     #catList { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; padding: 6px 8px; overflow: visible; }
     .cat-btn { padding: 7px 6px; font-size: 12px; text-align: center; white-space: normal; line-height: 1.2; }
-    #itemGrid { grid-template-columns: 1fr; overflow-y: visible; }
+    #itemGrid { grid-template-columns: 1fr; overflow-y: visible; padding-bottom: 20px; }
     .sz-btn { padding: 10px 6px; font-size: 13px; }
-    .col-cart { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; border-top: 2px solid #047857; box-shadow: 0 -4px 12px rgba(0,0,0,.15); max-height: 46vh; }
+    .col-cart { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; border-top: 2px solid #047857; box-shadow: 0 -4px 12px rgba(0,0,0,0.15); max-height: 46vh; }
     #cartList { max-height: 95px; }
     .pay-btns { flex-direction: row; flex-wrap: wrap; }
     .p-btn { flex: 1 1 30%; font-size: 11px; padding: 8px 4px; }
   }
-
 </style>
 </head>
 <body>
+
 <div class="topbar">
-  <span>☕ SELF-ORDER CAFE</span>
-  <span class="guide-pill">① CHỌN BÀN ➔ ② CHỌN MÓN & SIZE ➔ ③ THANH TOÁN</span>
-  <span id="clock">--:--</span>
+  <div>☕ SELF-ORDER CAFE</div>
+  <div class="guide-pill">BƯỚC 1: CHỌN NHÓM ➔ BƯỚC 2: CHỌN SIZE MÓN ➔ BƯỚC 3: XEM GIỎ &amp; THANH TOÁN</div>
+  <div id="clock"></div>
 </div>
 
 <div class="main">
   <div class="col-cat">
-    <div class="col-hdr">1. CHỌN NHÓM</div>
+    <div class="col-hdr">1. Nhóm món</div>
     <div id="catList"></div>
   </div>
 
   <div class="col-menu">
-    <div class="col-hdr">2. CHỌN MÓN & SIZE (M / L)</div>
+    <div class="col-hdr" id="menuHdr">2. Chọn món &amp; size</div>
     <div id="itemGrid"></div>
   </div>
 
   <div class="col-cart">
     <div class="tbl-box">
-      <span class="tbl-lbl">① BẮT BUỘC: CHỌN BÀN ĐANG NGỒI TRƯỚC!</span>
-      <select id="tblSel"></select>
+      <label class="tbl-lbl" id="tblTitle" for="tblSel">📍 BƯỚC 1: CHỌN ĐÚNG BÀN CỦA BẠN</label>
+      <select id="tblSel" onchange="onTableChange()"></select>
     </div>
-    <div class="col-hdr" style="border-radius:6px;margin-bottom:4px">3. MÓN ĐÃ CHỌN & THANH TOÁN</div>
+    <div class="col-hdr">3. Món đã chọn &amp; thanh toán</div>
     <div id="cartList"></div>
-    <div class="tot-bar"><span>TỔNG CỘNG:</span><span id="totalTxt" style="color:#b91c1c">0đ</span></div>
+    <div class="tot-bar"><span>TỔNG CỘNG:</span><span id="totTxt" style="color:#b91c1c">0đ</span></div>
     <div class="pay-btns">
-      <button class="p-btn p-qr" onclick="startPay('QR')">📱 Quét QR Trả Trước (Gộp 4k xe)</button>
+      <button class="p-btn p-qr" onclick="openQrPay()">📲 Quét QR Trả Trước (Gộp 4k xe)</button>
       <button class="p-btn p-cash" onclick="submitOffline('CASH')">💵 Trả Tiền Mặt Tại Quầy</button>
       <button class="p-btn p-later" onclick="submitOffline('LATER')">⏳ Uống Xong Mới Trả Tiền</button>
     </div>
   </div>
 </div>
 
-<div id="qrModal"><div id="qrBody"></div></div>
+<div id="qrModal">
+  <div id="qrBody"></div>
+</div>
 
 <script>
+  var BANK_BIN = "970403";
+  var BANK_ACC = "060303772367";
+  var BANK_NAME = "TRUONG NGOC TUAN";
+  var BOT_TOKEN = "8519122454:AAH8y84F-3P3B9f-L477F-MT1280L2KX7U";
+  var ADMIN_CHAT_ID = "-5074195620";
 
-// === ĐIỀN 2 THÔNG TIN SACOMBANK CỦA BẠN VÀO ĐÂY ===
-var BANK_BIN  = "970403";
-var BANK_ACC  = "060906819258";
-var BANK_NAME = "NGUYEN VAN TRUONG";
-var BOT_TOKEN = "8661912216:AAFudMYWIH2RPyly5ntwaPkxptxwtq4Suws";
-var ADMIN_CHAT_ID = "8773304198";
+  var RAW_MENU = [
+    "### CÀ PHÊ ###",
+    "Cà phê đen | M:14, L:20",
+    "Cà phê sữa | M:16, L:22",
+    "Bạc xỉu | M:18, L:24",
+    "Cà phê muối | M:20, L:26",
+    "Cà phê kem phô mai | M:22, L:28",
+    "Cà phê dừa | M:22, L:28",
+    "Cacao sữa | M:20, L:26",
+    "### TRÀ TRÁI CÂY ###",
+    "Trà đào cam sả | M:20, L:25",
+    "Trà vải | M:20, L:25",
+    "Trà dâu | M:20, L:25",
+    "Trà ổi hồng | M:20, L:25",
+    "Trà mãng cầu | M:22, L:28",
+    "Trà chanh giã tay | M:18, L:23",
+    "Trà tắc xí muội | M:16, L:20",
+    "### TRÀ SỮA ###",
+    "Trà sữa truyền thống | M:18, L:24",
+    "Trà sữa thái xanh | M:18, L:24",
+    "Trà sữa matcha | M:20, L:26",
+    "Trà sữa socola | M:20, L:26",
+    "Trà sữa khoai môn | M:20, L:26",
+    "Sữa tươi trân châu đường đen | M:22, L:28",
+    "### ĐÁ XAY & SINH TỐ ###",
+    "Matcha đá xay | M:25, L:30",
+    "Socola đá xay | M:25, L:30",
+    "Oreo đá xay | M:25, L:30",
+    "Sinh tố bơ | M:25, L:30",
+    "Sinh tố dâu | M:25, L:30",
+    "Sinh tố xoài | M:25, L:30",
+    "### NƯỚC ÉP & NƯỚC NGỌT ###",
+    "Nước ép cam | M:20, L:25",
+    "Nước ép dưa hấu | M:18, L:23",
+    "Nước ép thơm | M:18, L:23",
+    "Sting / Redbull / Coca / 7Up | M:15",
+    "Nước suối | M:10",
+    "### TOPPING +3K ###",
+    "Thêm Trân châu trắng | 3k:3",
+    "Thêm Thạch trái cây | 3k:3",
+    "Thêm Bánh plan | 3k:3",
+    "### TOPPING +5K ###",
+    "Thêm Trân châu đường đen | 5k:5",
+    "Thêm Kem phô mai | 5k:5",
+    "Thêm Kem muối | 5k:5",
+    "Thêm Trứng gà | 5k:5",
+    "Thêm Xúc xích | 5k:5",
+    "### THỨC ĂN ###",
+    "Mì ly - Modern | M:15",
+    "Mì ly - Hảo Hảo | M:15",
+    "Mì gói trứng | M:20",
+    "Mì gói trứng xúc xích | M:25",
+    "Bánh tráng trộn | M:18",
+    "### KHẨU VỊ ###",
+    "Ít đường (Ghi chú) | 0k:0",
+    "Ít đá (Ghi chú) | 0k:0",
+    "Không đường (Ghi chú) | 0k:0",
+    "Đá riêng (Ghi chú) | 0k:0"
+  ].join("\n");
 
-var RAW_MENU = [
-"Cà phê | Cà phê kem muối | M:20000, L:22000",
-"Cà phê | Cà phê sữa đá | M:18000, L:20000",
-"Cà phê | Cà phê đen đá | M:15000, L:18000",
-"Cà phê | Bạc xỉu | M:20000, L:22000",
-"Sữa chua lắc | Sữa chua lắc chanh dây tươi | M:25000",
-"Sữa chua lắc | Sữa chua lắc việt quất | M:27000",
-"Sữa chua lắc | Sữa chua lắc dâu tây | M:25000",
-"Trà | Trà chanh dây trân châu trắng | M:20000",
-"Trà | Trà việt quất trân châu trắng | M:20000",
-"Trà | Trà dâu tây trân châu trắng | M:20000",
-"Trà | Trà đường sâm dứa | M:10000",
-"Trà | Trà thái xanh | M:12000",
-"Trà | Trà chanh | M:12000",
-"Trà | Trà tắc | M:12000",
-"Ca cao | Cacao latte kem phô mai | M:25000, L:28000",
-"Ca cao | Cacao latte kem muối | M:25000, L:28000",
-"Ca cao | Cacao kem phô mai | M:20000, L:25000",
-"Ca cao | Cacao kem muối | M:20000, L:25000",
-"Ca cao | Cacao latte | M:20000, L:25000",
-"Ca cao | Cacao sữa | M:18000, L:22000",
-"Khoai môn - Matcha | Sữa tươi chân trâu đường đen matcha | M:30000",
-"Khoai môn - Matcha | Khoai môn latte kem muối | M:25000, L:30000",
-"Khoai môn - Matcha | Matcha latte kem phô mai | M:25000, L:30000",
-"Khoai môn - Matcha | Khoai môn kem phô mai | M:25000, L:30000",
-"Khoai môn - Matcha | Matcha latte kem muối | M:25000, L:30000",
-"Khoai môn - Matcha | Khoai môn latte | M:20000, L:25000",
-"Khoai môn - Matcha | Matcha latte | M:20000, L:25000",
-"Sữa hạt | Sữa đậu nành | M:10000, L:15000",
-"Sữa hạt | Sữa đậu đen | M:12000, L:15000",
-"Sữa hạt | Sữa đậu đỏ | M:12000, L:15000",
-"Sữa hạt | Sữa đậu xanh | M:12000, L:15000",
-"Sữa hạt | Sữa bắp | M:12000, L:15000",
-"Sữa hạt | Sữa bí đỏ | M:12000, L:15000",
-"Sữa hạt | Sữa khoai lang | M:12000, L:15000",
-"Sữa hạt | Sữa hạt Macca | M:18000, L:22000",
-"Sữa hạt | Sữa hạt điều | M:18000, L:22000",
-"Sữa hạt | Sữa hạt óc chó | M:18000, L:22000",
-"Sữa hạt | Sữa hạt sen | M:15000, L:18000",
-"Sữa hạt | Sữa mè đen | M:12000, L:15000",
-"Sữa hạt | Sữa đậu phộng (Lạc) | M:12000, L:15000",
-"Nước ép | Cam | M:15000, L:20000",
-"Nước ép | Chanh dây | M:20000, L:25000",
-"Nước ép | Ổi | M:20000, L:25000",
-"Nước ép | Dưa hấu | M:20000, L:25000",
-"Nước ép | Cà rốt | M:20000, L:25000",
-"Nước ép | Táo | M:22000, L:27000",
-"Nước ép | Thơm | M:20000, L:25000",
-"Nước ép | Cần tây | M:20000, L:25000",
-"Nước đóng chai | Sting | 12000",
-"Nước đóng chai | Trà xanh 0 độ | 12000",
-"Nước đóng chai | C2 chanh | 12000",
-"Nước đóng chai | C2 đào | 12000",
-"Nước đóng chai | Lemone | 12000",
-"Nước đóng chai | Nước suối | 6000",
-"Nước đóng chai | Coca Cola | 12000",
-"Nước đóng chai | Number One | 12000",
-"Nước đóng chai | Trà Ô Long | 12000",
-"Nước đóng chai | Cà phê 247 | 12000",
-"Nước đóng chai | Bò húc Thái | Tại quán:18000, Mang về:20000",
-"Nước đóng chai | Revive muối | 12000",
-"Nước đóng chai | Revive thường | 12000",
-"Nước đóng chai | Nutriboost | 12000",
-"Topping +5K | Thêm Trân châu đường đen | 5000",
-"Topping +5K | Thêm Trân châu trắng | 5000",
-"Topping +5K | Thêm Kem phô mai | 5000",
-"Topping +5K | Thêm Kem muối | 5000",
-"Topping +5K | Thêm Trứng gà | 5000",
-"Topping +5K | Thêm Xúc xích | 5000",
-"Thức ăn | Mì gói - Hảo Hảo | M:12000",
-"Thức ăn | Mì gói - Modern | M:12000",
-"Thức ăn | Mì gói - Cung Đình | M:15000",
-"Thức ăn | Mì ly - Hảo Hảo | M:15000",
-"Thức ăn | Mì ly - Modern | M:15000",
-"Thức ăn | Mì ly - Cung Đình | M:18000",
-"Thức ăn | Bánh tráng trộn | M:15000",
-"Khẩu vị | Thêm ngọt (+10ml đường) | 0",
-"Khẩu vị | Bớt ngọt (-10ml đường) | 0",
-"Khẩu vị | Thêm đắng (+10ml cafe) | 0",
-"Khẩu vị | Thêm béo (+10ml sữa đặc) | 0",
-"Khẩu vị | Bớt béo (-10ml sữa đặc) | 0",
-"Khẩu vị | Thêm sữa tươi (+10ml) | 0"
-];
-var MENU = [], CATS = [], curCat = "", cartsByTbl = {}, pollTimer = null, idleTimer = null;
+  var menuData = [];
+  var curCat = "";
+  var cartsByTbl = {};
+  var lockedTable = "";
+  var payTimer = null;
+  var activeOrderCode = "";
 
-function getCurTbl() {
-  var el = document.getElementById("tblSel");
-  return el ? el.value : "Bàn 1";
-}
-function getCart() {
-  var t = getCurTbl();
-  if (!cartsByTbl[t]) cartsByTbl[t] = [];
-  return cartsByTbl[t];
-}
-function refreshTblLabels() {
-  var sel = document.getElementById("tblSel");
-  if (!sel) return;
-  for (var i = 0; i < sel.options.length; i++) {
-    var baseVal = sel.options[i].value;
-    var list = cartsByTbl[baseVal] || [];
-    var cnt = 0;
-    for (var j = 0; j < list.length; j++) cnt += list[j].q;
-    sel.options[i].textContent = cnt > 0 ? (baseVal + " (" + cnt + " món)") : baseVal;
-  }
-}
+  function initTables() {
+    var sel = document.getElementById("tblSel");
+    var list = [];
+    for (var i = 1; i <= 15; i++) list.push("Bàn " + i);
+    list.push("Mang về");
 
-function init() {
-  var sel = document.getElementById("tblSel");
-  var op0 = document.createElement("option");
-  op0.value = "";
-  op0.textContent = "-- CHỌN BÀN --";
-  sel.appendChild(op0);
-  for (var b = 1; b <= 15; b++) {
-    var op = document.createElement("option");
-    op.value = "Bàn " + b;
-    op.textContent = "Bàn " + b;
-    sel.appendChild(op);
-  }
-  var opMv = document.createElement("option");
-  opMv.value = "Mang về";
-  opMv.textContent = "Mang về";
-  sel.appendChild(opMv);
-    var qMatch = window.location.search.match(/[?&]ban=([^&]+)/i);
-  if (qMatch && qMatch[1]) {
-    var bParam = decodeURIComponent(qMatch[1]).trim().toLowerCase();
-    var lockedVal = (bParam === "mv" || bParam === "mangve") ? "Mang về" : ("Bàn " + bParam.replace(/\D/g, ""));
-    sel.value = lockedVal;
-    if (sel.value === lockedVal) {
-      sel.disabled = true;
-      sel.style.background = "#fef08a";
-      var lbl = document.querySelector(".tbl-lbl");
-      if (lbl) lbl.textContent = "📍 VỊ TRÍ ĐÃ KHÓA TỪ MÃ QR";
+    var params = new URLSearchParams(window.location.search);
+    var tParam = (params.get("table") || params.get("ban") || "").trim();
+    if (tParam) {
+      if (/^\d+$/.test(tParam)) tParam = "Bàn " + tParam;
+      if (list.indexOf(tParam) === -1) list.unshift(tParam);
+      lockedTable = tParam;
     }
+
+    sel.innerHTML = "";
+    list.forEach(function (t) {
+      var opt = document.createElement("option");
+      opt.value = t;
+      opt.textContent = t;
+      sel.appendChild(opt);
+      if (!cartsByTbl[t]) cartsByTbl[t] = [];
+    });
+
+    if (lockedTable) {
+      sel.value = lockedTable;
+      sel.disabled = true;
+      document.getElementById("tblTitle").textContent = "📍 VỊ TRÍ ĐÃ KHÓA TỪ MÃ QR";
+    }
+    renderCart();
   }
 
-  sel.onchange = function () { renderCart(); resetIdle(); };
+  function onTableChange() {
+    renderCart();
+  }
 
-    function applyMenuLines(linesArr) {
-    if (!linesArr || !linesArr.length) return;
-    MENU = []; CATS = [];
-    for (var i = 0; i < linesArr.length; i++) {
-      var parts = String(linesArr[i]).split("|");
-      if (parts.length < 3) continue;
-      var cat = parts[0].trim(), name = parts[1].trim(), prStr = parts[2].trim();
-      if (!cat || !name) continue;
-      if (CATS.indexOf(cat) === -1) CATS.push(cat);
-      var opts = [];
-      if (prStr.indexOf(":") === -1) {
-        opts.push({ label: "", price: parseInt(prStr, 10) || 0 });
-      } else {
-        var segs = prStr.split(",");
-        for (var s = 0; s < segs.length; s++) {
-          var kv = segs[s].split(":");
-          var v = parseInt(kv[1], 10);
-          if (!isNaN(v)) opts.push({ label: kv[0].trim(), price: v });
+  function parseMenu(raw) {
+    menuData = [];
+    var lines = raw.split(/\r?\n/);
+    var c = "Khác";
+    for (var i = 0; i < lines.length; i++) {
+      var l = lines[i].trim();
+      if (!l) continue;
+      if (l.indexOf("###") === 0) {
+        c = l.replace(/#/g, "").trim();
+        continue;
+      }
+      var p = l.split("|");
+      if (p.length < 2) continue;
+      var name = p[0].trim();
+      var szParts = p[1].split(",");
+      var sizes = [];
+      for (var j = 0; j < szParts.length; j++) {
+        var sp = szParts[j].trim().split(":");
+        if (sp.length === 2) {
+          var pr = parseInt(sp[1].trim(), 10) || 0;
+          sizes.push({ sz: sp[0].trim(), price: pr * 1000 });
         }
       }
-      MENU.push({ cat: cat, name: name, opts: opts });
+      if (sizes.length > 0) menuData.push({ cat: c, name: name, sizes: sizes });
     }
-    if (CATS.indexOf(curCat) === -1) curCat = CATS[0] || "";
-    renderCats();
-    renderItems();
+    var cats = [];
+    menuData.forEach(function (m) { if (cats.indexOf(m.cat) === -1) cats.push(m.cat); });
+    if (cats.length > 0 && cats.indexOf(curCat) === -1) curCat = cats[0];
+    renderCats(cats);
+    renderMenu();
   }
 
-  var cachedMenu = localStorage.getItem("kiosk_live_menu");
-  applyMenuLines(cachedMenu ? cachedMenu.split("\n") : RAW_MENU);
-
-    var u1 = "https://api.telegram" + ".org/bot" + BOT_TOKEN + "/getMyCommands?language_code=ar";
-  var u2 = "https://api.telegram" + ".org/bot" + BOT_TOKEN + "/getMyCommands?language_code=fa";
-  Promise.all([
-    fetch(u1).then(function (r) { return r.json(); }),
-    fetch(u2).then(function (r) { return r.json(); })
-  ]).then(function (resArr) {
-    var raw = "";
-    for (var k = 0; k < resArr.length; k++) {
-      var d = resArr[k];
-      if (d && d.ok && d.result) {
-        for (var i = 0; i < d.result.length; i++) raw += (d.result[i].description || "");
-      }
-    }
-    if (raw.indexOf("|") === -1) return;
-    if (raw !== cachedMenu) {
-      localStorage.setItem("kiosk_live_menu", raw);
-      applyMenuLines(raw.split("\n"));
-    }
-  }).catch(function () {});
-
-
-  setInterval(function () {
-    document.getElementById("clock").textContent = new Date().toTimeString().slice(0, 5);
-  }, 1000);
-}
-
-function renderCats() {
-  var box = document.getElementById("catList");
-  box.innerHTML = "";
-  for (var i = 0; i < CATS.length; i++) {
-    (function (c) {
-      var btn = document.createElement("button");
-      btn.className = "cat-btn" + (c === curCat ? " active" : "");
-      btn.textContent = c;
-      btn.onclick = function () { curCat = c; renderCats(); renderItems(); resetIdle(); };
-      box.appendChild(btn);
-    })(CATS[i]);
+  function syncMenuFromTelegram() {
+    fetch("https://" + "api.telegram.org/bot" + BOT_TOKEN + "/getMyCommands?language_code=vi")
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res || !res.ok || !res.result) return;
+        var chunks = {};
+        res.result.forEach(function (cmd) {
+          if (/^m\d+$/.test(cmd.command)) chunks[cmd.command] = cmd.description;
+        });
+        var keys = Object.keys(chunks).sort();
+        if (keys.length > 0) {
+          var full = keys.map(function (k) { return chunks[k]; }).join("\n");
+          if (full.indexOf("###") !== -1) parseMenu(full);
+        }
+      })
+      .catch(function () {});
   }
-}
 
-function renderItems() {
-  var grid = document.getElementById("itemGrid");
-  grid.innerHTML = "";
-  var itemCount = 0;
-  for (var i = 0; i < MENU.length; i++) {
-    var m = MENU[i];
-    if (m.cat !== curCat) continue;
-    itemCount++;
-    var card = document.createElement("div");
-    card.className = "card";
-    var nm = document.createElement("div");
-    nm.className = "card-name";
-    nm.textContent = m.name;
-    card.appendChild(nm);
-
-    var row = document.createElement("div");
-    row.className = "sz-row";
-    for (var j = 0; j < m.opts.length; j++) {
-      (function (item, opt, idx) {
-        var b = document.createElement("button");
-        b.className = "sz-btn" + (idx > 0 ? " alt" : "");
-        var lb = opt.label ? opt.label + " • " : "";
-        b.textContent = lb + (opt.price ? (opt.price / 1000) + "k" : "0đ");
-        b.onclick = function () { addCart(item.name, opt.label, opt.price); resetIdle(); };
-        row.appendChild(b);
-      })(m, m.opts[j], j);
-    }
-    card.appendChild(row);
-    grid.appendChild(card);
+  function renderCats(cats) {
+    var box = document.getElementById("catList");
+    box.innerHTML = "";
+    cats.forEach(function (c, idx) {
+      var b = document.createElement("button");
+      b.className = "cat-btn" + (c === curCat ? " active" : "");
+      b.textContent = (idx + 1) + ". " + c;
+      b.onclick = function () {
+        curCat = c;
+        renderCats(cats);
+        renderMenu();
+      };
+      box.appendChild(b);
+    });
   }
-  var mHdr = document.querySelector(".col-menu .col-hdr");
-if (mHdr) mHdr.textContent = "2. " + curCat.toUpperCase() + " (Nhóm gồm " + itemCount + " món — Vuốt lên để xem thêm)";
 
-}
+  function renderMenu() {
+    var grid = document.getElementById("itemGrid");
+    var items = menuData.filter(function (m) { return m.cat === curCat; });
+    document.getElementById("menuHdr").textContent = "2. " + curCat + " (NHÓM GỒM " + items.length + " MÓN — VUỐT LÊN ĐỂ XEM THÊM)";
+    grid.innerHTML = "";
+    items.forEach(function (m) {
+      var card = document.createElement("div");
+      card.className = "card";
+      var nm = document.createElement("div");
+      nm.className = "card-name";
+      nm.textContent = m.name;
+      card.appendChild(nm);
 
-function addCart(name, sz, price) {
-  if (!getCurTbl()) return alert("⚠️ Vui lòng bấm chọn BÀN ĐANG NGỒI (hoặc Mang về) ở góc trên bên trái trước khi chọn món!");
-  var cList = getCart();
-  var key = name + "|" + sz;
-  for (var i = 0; i < cList.length; i++) {
-    if (cList[i].key === key) { cList[i].q++; renderCart(); return; }
-  }
-  cList.push({ key: key, name: name, sz: sz, price: price, q: 1 });
-  renderCart();
-}
-
-function renderCart() {
-  refreshTblLabels();
-  var cList = getCart();
-  var list = document.getElementById("cartList");
-  list.innerHTML = "";
-  var sum = 0;
-  for (var i = 0; i < cList.length; i++) {
-    (function (idx) {
-      var it = cList[idx];
-      sum += it.price * it.q;
       var row = document.createElement("div");
-      row.className = "c-row";
-      var inf = document.createElement("div");
-      inf.className = "c-info";
-      inf.innerHTML = "<b>" + it.name + (it.sz ? " (" + it.sz + ")" : "") + "</b><br>" + (it.price * it.q).toLocaleString("vi-VN") + "đ";
-      var qBox = document.createElement("div");
-      qBox.className = "c-qty";
-      var bm = document.createElement("button"); bm.className = "q-b"; bm.textContent = "−";
-      bm.onclick = function () { it.q--; if (it.q <= 0) cList.splice(idx, 1); renderCart(); resetIdle(); };
-      var sp = document.createElement("b"); sp.textContent = it.q;
-      var bp = document.createElement("button"); bp.className = "q-b"; bp.textContent = "+";
-      bp.onclick = function () { it.q++; renderCart(); resetIdle(); };
-      qBox.appendChild(bm); qBox.appendChild(sp); qBox.appendChild(bp);
-      row.appendChild(inf); row.appendChild(qBox);
-      list.appendChild(row);
-    })(i);
+      row.className = "sz-row";
+      m.sizes.forEach(function (s, idx) {
+        var btn = document.createElement("button");
+        btn.className = "sz-btn" + (idx > 0 ? " alt" : "");
+        btn.textContent = (s.price === 0) ? s.sz : (s.sz + (s.sz.indexOf("k") === -1 ? " • " + (s.price / 1000) + "k" : ""));
+        btn.onclick = function () { addToCart(m.name, s.sz, s.price); };
+        row.appendChild(btn);
+      });
+      card.appendChild(row);
+      grid.appendChild(card);
+    });
   }
-  document.getElementById("totalTxt").textContent = sum.toLocaleString("vi-VN") + "đ";
-}
 
-function calcTotal(tbl) {
-  var cList = cartsByTbl[tbl || getCurTbl()] || [];
-  var s = 0;
-  for (var i = 0; i < cList.length; i++) s += cList[i].price * cList[i].q;
-  return s;
-}
-function nextOrderCode() {
-  return "CAFEORDER" + String(Date.now()).slice(-7);
-}
+  function addToCart(name, sz, price) {
+    var tbl = document.getElementById("tblSel").value;
+    var list = cartsByTbl[tbl] || (cartsByTbl[tbl] = []);
+    var found = list.find(function (x) { return x.name === name && x.sz === sz; });
+    if (found) found.q++;
+    else list.push({ name: name, sz: sz, price: price, q: 1 });
+    renderCart();
+  }
 
+  function chgQty(idx, d) {
+    var tbl = document.getElementById("tblSel").value;
+    var list = cartsByTbl[tbl] || [];
+    if (!list[idx]) return;
+    list[idx].q += d;
+    if (list[idx].q <= 0) list.splice(idx, 1);
+    renderCart();
+  }
 
-function startPay(mode) {
-  var tbl = getCurTbl();
-  var cList = cartsByTbl[tbl] || [];
-  var total = calcTotal(tbl);
-  if (!cList.length || total <= 0) return alert("Bàn này chưa chọn món có tính tiền!");
-  var code = nextOrderCode();
-  var note = code + " " + tbl.replace("Bàn ", "Ban ");
-  var qrHost = "https://img.vietqr" + ".io/image/";
-  var qrUrl = qrHost + BANK_BIN + "-" + BANK_ACC + "-compact2.png?amount=" + total + "&addInfo=" + encodeURIComponent(note) + "&accountName=" + encodeURIComponent(BANK_NAME);
+  function getCartTotal(tbl) {
+    var list = cartsByTbl[tbl] || [];
+    var s = 0;
+    list.forEach(function (x) { s += x.price * x.q; });
+    return s;
+  }
 
-  var box = document.getElementById("qrBody");
-  box.innerHTML = "<h3 style='margin:0 0 6px'>QUÉT MÃ THANH TOÁN (" + tbl + ")</h3>"
-    + "<div style='font-size:20px;font-weight:800;color:#b71c1c'>" + total.toLocaleString("vi-VN") + "đ</div>"
-    + "<div style='font-size:13px;margin:4px 0'>Nội dung CK: <b>" + note + "</b> (Giữ nguyên nội dung)</div>"
-    + "<img class='qr-img' src='" + qrUrl + "' alt='QR'>"
-    + "<div id='payStatus' style='font-weight:700;color:#1565c0;margin:8px 0'>⏳ Đang chờ ngân hàng báo nhận tiền...</div>"
-    + "<button class='p-btn' style='background:#6b7280;width:100%' onclick='cancelPay()'>Hủy / Quay lại chọn món</button>";
-  document.getElementById("qrModal").style.display = "flex";
-  var nowInit = new Date().toTimeString().slice(0, 5);
-  pushOrderToCounter(code, tbl, total, "PENDING_QR", false, nowInit);
+  function renderCart() {
+    var tbl = document.getElementById("tblSel").value;
+    var list = cartsByTbl[tbl] || [];
+    var sel = document.getElementById("tblSel");
+    for (var i = 0; i < sel.options.length; i++) {
+      var tVal = sel.options[i].value;
+      var cnt = (cartsByTbl[tVal] || []).reduce(function (a, b) { return a + b.q; }, 0);
+      sel.options[i].textContent = cnt > 0 ? (tVal + " (" + cnt + " món)") : tVal;
+    }
 
-  if (pollTimer) clearInterval(pollTimer);
-  pollTimer = setInterval(function () { checkSacomPaid(code, tbl, total); }, 3500);
-}
-
-function cancelPay() {
-  if (pollTimer) clearInterval(pollTimer);
-  document.getElementById("qrModal").style.display = "none";
-}
-
-function checkSacomPaid(code, tbl, total) {
-  var url = "https://api.telegram" + ".org/bot" + BOT_TOKEN + "/getMyCommands?language_code=ru";
-  fetch(url).then(function (r) { return r.json(); }).then(function (d) {
-    if (!d || !d.ok || !d.result || !d.result.length) return;
-    var raw = d.result[0].description || "";
-    var p = raw.split("|");
-    if (p[0] !== code) return;
-    var paidAmt = parseInt(p[1], 10) || 0;
-    var timeStr = p[2] || new Date().toTimeString().slice(0, 5);
-    if (paidAmt < total) {
-      document.getElementById("payStatus").innerHTML = "⚠️ Nhận thiếu tiền (" + paidAmt.toLocaleString("vi-VN") + "đ / " + total.toLocaleString("vi-VN") + "đ). Vui lòng báo quầy!";
+    var box = document.getElementById("cartList");
+    if (list.length === 0) {
+      box.innerHTML = '<div style="text-align:center;color:#64748b;font-size:12px;padding:12px 4px">Chưa có món nào cho <b>' + tbl + '</b>.<br/>Hãy bấm chọn món ở trên!</div>';
+      document.getElementById("totTxt").textContent = "0đ";
       return;
     }
-    clearInterval(pollTimer);
-    var extra = paidAmt - total;
-    var hasParking4k = (extra === 4000);
-    pushOrderToCounter(code, tbl, total, "QR_CONFIRM", hasParking4k, extra, timeStr);
 
-    var box = document.getElementById("qrBody");
-    var html = "<h2 style='color:#2e7d32;margin:0 0 6px'>✅ THANH TOÁN THÀNH CÔNG!</h2>"
-      + "<p style='margin:4px 0'>Đơn <b>" + code + " (" + tbl + ")</b> đã chuyển tới quầy pha chế.</p>";
-    if (hasParking4k) {
-      var shortCode = code.replace("CAFEORDER", "XE-");
-      html += "<div class='ticket'>"
-        + "<div style='font-size:16px;font-weight:800'>🅿️ VÉ XÁC NHẬN ĐÃ CK GỬI XE</div>"
-        + "<div style='font-size:22px;font-weight:900;margin:6px 0'>#" + shortCode + " • 4.000đ</div>"
-        + "<div>Vị trí: <b>" + tbl + "</b> • Giờ quét: <b>" + timeStr + "</b></div>"
-        + "<div style='margin-top:6px;font-size:13px'><b>Mời bạn chụp màn hình phiếu này để trình bảo vệ khi lấy xe!</b></div>"
-        + "</div>";
-    } else if (extra > 0) {
-      html += "<p style='color:#d84315;font-weight:700'>Lưu ý: Bạn CK dư " + extra.toLocaleString("vi-VN") + "đ, vui lòng báo nhân viên quầy!</p>";
-    }
-    html += "<button class='p-btn p-later' style='width:100%;margin-top:8px' onclick='finishAndReset(\"" + tbl + "\")'>Hoàn tất (Tự đóng sau 15s)</button>";
-    box.innerHTML = html;
-    setTimeout(function () { finishAndReset(tbl); }, 15000);
-  });
-}
-var SHOP_LAT = 10.870660;
-var SHOP_LNG = 106.794225;
-var MAX_DIST_M = 100;
-
-function calcDistMeters(lat1, lon1, lat2, lon2) {
-  var R = 6371000;
-  var dLat = (lat2 - lat1) * Math.PI / 180;
-  var dLon = (lon2 - lon1) * Math.PI / 180;
-  var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-    Math.sin(dLon / 2) * Math.sin(dLon / 2);
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
-function submitOffline(mode) {
-  var tbl = getCurTbl();
-  var cList = cartsByTbl[tbl] || [];
-  var total = calcTotal(tbl);
-  if (!cList.length) return alert("Bàn này chưa chọn món!");
-
-  var isQrTable = /[?&]ban=/i.test(window.location.search);
-  if (!isQrTable) return doSendOfflineOrder(mode, tbl, total);
-
-  if (!navigator.geolocation) {
-    return alert("⚠️ Trình duyệt không hỗ trợ định vị GPS. Vui lòng chọn 'Quét QR Trả Trước' hoặc đặt tại quầy!");
+    box.innerHTML = "";
+    list.forEach(function (c, idx) {
+      var r = document.createElement("div");
+      r.className = "c-row";
+      r.innerHTML =
+        '<div class="c-info"><b>' + c.name + '</b> (' + c.sz + ')<br/><span style="color:#047857;font-weight:700">' + (c.price * c.q).toLocaleString("vi-VN") + 'đ</span></div>' +
+        '<div class="c-qty">' +
+          '<button class="q-b" onclick="chgQty(' + idx + ',-1)">-</button>' +
+          '<b>' + c.q + '</b>' +
+          '<button class="q-b" onclick="chgQty(' + idx + ',1)">+</button>' +
+        '</div>';
+      box.appendChild(r);
+    });
+    document.getElementById("totTxt").textContent = getCartTotal(tbl).toLocaleString("vi-VN") + "đ";
+  }
+  function genOrderCode() {
+    var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    var s = "CAFEORDER";
+    for (var i = 0; i < 6; i++) s += chars.charAt(Math.floor(Math.random() * chars.length));
+    return s;
   }
 
-  var box = document.getElementById("qrBody");
-  box.innerHTML = "<h3 style='margin:10px 0;color:#0f766e'>📍 Đang xác nhận bạn đang ngồi tại quán...</h3><p style='font-size:13px;color:#475569'>Vui lòng bấm <b>Cho phép (Allow)</b> nếu điện thoại hỏi quyền Vị trí.</p>";
-  document.getElementById("qrModal").style.display = "flex";
+  function openQrPay() {
+    var tbl = document.getElementById("tblSel").value;
+    var drinkTotal = getCartTotal(tbl);
+    if (drinkTotal <= 0) return alert("Vui lòng chọn ít nhất 1 món có tính tiền trước khi quét QR!");
+    var hasParking4k = confirm("Bạn có muốn GỘP THÊM 4.000đ tiền giữ xe vào mã QR này luôn không?\n\n• Bấm OK = Gộp 4k xe (Tổng: " + (drinkTotal + 4000).toLocaleString("vi-VN") + "đ)\n• Bấm Hủy = Chỉ trả tiền nước (" + drinkTotal.toLocaleString("vi-VN") + "đ)");
+    var finalTotal = drinkTotal + (hasParking4k ? 4000 : 0);
+    activeOrderCode = genOrderCode();
 
-  navigator.geolocation.getCurrentPosition(
-    function (pos) {
-      var dist = Math.round(calcDistMeters(pos.coords.latitude, pos.coords.longitude, SHOP_LAT, SHOP_LNG));
-      if (dist > MAX_DIST_M) {
-        box.innerHTML = "<h3 style='color:#b91c1c;margin:0 0 8px'>🚫 BẠN ĐANG Ở NGOÀI QUÁN (" + dist + "m)</h3>"
-          + "<p style='font-size:14px;line-height:1.45'>Hình thức <b>Trả tiền mặt / Uống xong trả tiền</b> chỉ áp dụng khi bạn đang ngồi tại quán (bán kính " + MAX_DIST_M + "m).<br><br>Nếu đang ở xa đặt trước, bạn vui lòng bấm <b>Quét QR Trả Trước</b> nhé!</p>"
-          + "<button class='p-btn p-later' style='width:100%;margin-top:8px' onclick='document.getElementById(\"qrModal\").style.display=\"none\"'>Đã hiểu</button>";
-        return;
-      }
-      doSendOfflineOrder(mode, tbl, total);
-    },
-    function () {
-      box.innerHTML = "<h3 style='color:#b91c1c;margin:0 0 8px'>⚠️ CHƯA BẬT ĐỊNH VỊ (GPS)</h3>"
-        + "<p style='font-size:14px;line-height:1.45'>Để chống đặt nhầm bàn từ xa, vui lòng <b>Bật Vị trí (GPS)</b> và cho phép trình duyệt truy cập vị trí, hoặc chọn <b>Quét QR Trả Trước</b>!</p>"
-        + "<button class='p-btn p-later' style='width:100%;margin-top:8px' onclick='document.getElementById(\"qrModal\").style.display=\"none\"'>Đóng</button>";
-    },
-    { enableHighAccuracy: true, timeout: 8000, maximumAge: 15000 }
-  );
-}
+    var qrUrl = "https://" + "img.vietqr.io/image/" + BANK_BIN + "-" + BANK_ACC + "-compact2.png?amount=" + finalTotal + "&addInfo=" + encodeURIComponent(activeOrderCode) + "&accountName=" + encodeURIComponent(BANK_NAME);
 
-function doSendOfflineOrder(mode, tbl, total) {
-  var code = nextOrderCode();
-  var timeStr = new Date().toTimeString().slice(0, 5);
-  pushOrderToCounter(code, tbl, total, mode, false, timeStr);
-  var msg = mode === "CASH"
-    ? "Mời bạn tới quầy thanh toán tiền mặt <b>" + total.toLocaleString("vi-VN") + "đ</b> cho đơn <b>" + code + " (" + tbl + ")</b>!"
-    : "Đã mở bàn <b>" + tbl + "</b> (Đơn <b>" + code + "</b>). Mời bạn về bàn, uống xong thanh toán tại quầy!";
-  var box = document.getElementById("qrBody");
-  box.innerHTML = "<h2 style='color:#2e7d32;margin:0 0 8px'>✅ ĐÃ GỬI ĐƠN TỚI QUẦY!</h2>"
-    + "<p style='font-size:15px'>" + msg + "</p>"
-    + "<button class='p-btn p-later' style='width:100%;margin-top:8px' onclick='finishAndReset(\"" + tbl + "\")'>Xong</button>";
-  document.getElementById("qrModal").style.display = "flex";
-  setTimeout(function () { finishAndReset(tbl); }, 8000);
-}
+    var modal = document.getElementById("qrModal");
+    var body = document.getElementById("qrBody");
+    modal.style.display = "flex";
+    body.innerHTML =
+      '<div style="font-weight:900;font-size:16px;color:#1e3a8a">QUÉT MÃ VIETQR THANH TOÁN</div>' +
+      '<div style="font-size:13px;margin:4px 0">Vị trí: <b>' + tbl + '</b> • Tổng: <b style="color:#dc2626;font-size:16px">' + finalTotal.toLocaleString("vi-VN") + 'đ</b></div>' +
+      '<img class="qr-img" src="' + qrUrl + '" alt="VietQR" />' +
+      '<div style="font-size:12px;background:#f1f5f9;padding:6px;border-radius:8px;margin-bottom:6px">Nội dung CK: <b>' + activeOrderCode + '</b></div>' +
+      '<div style="font-size:12px;color:#047857;font-weight:700;margin-bottom:8px">⏳ Đang chờ ngân hàng báo nhận tiền tự động...</div>' +
+      '<div style="display:flex;gap:8px">' +
+        '<button class="p-btn p-later" style="flex:1" onclick="manualConfirmQr(\'' + activeOrderCode + '\',\'' + tbl + '\',' + finalTotal + ',' + hasParking4k + ')">✅ Tôi đã chuyển xong</button>' +
+        '<button class="p-btn" style="background:#64748b;padding:9px 14px" onclick="closeQrModal()">Đóng</button>' +
+      '</div>';
 
-
-function pushOrderToCounter(code, tbl, total, mode, hasParking4k, extra, timeStr) {
-  var cList = cartsByTbl[tbl] || [];
-  var packedItems = [];
-  for (var i = 0; i < cList.length; i++) {
-    var c = cList[i];
-    packedItems.push(c.name + "~" + (c.sz || "") + "~" + c.q + "~" + c.price);
+    if (payTimer) clearInterval(payTimer);
+    payTimer = setInterval(function () {
+      checkSePayViaTelegram(activeOrderCode, tbl, finalTotal, hasParking4k);
+    }, 3000);
   }
-  var flatOrder = [code, tbl, total, mode, hasParking4k ? 1 : 0, timeStr, packedItems.join(";")].join("|");
 
-  var base = "https://api.telegram" + ".org/bot" + BOT_TOKEN;
-  fetch(base + "/setMyCommands", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      language_code: "ja",
-      commands: [{ command: "q1", description: flatOrder.slice(0, 250) }]
-    })
-  })
-  .then(function (r) { return r.json(); })
-  .then(function (res) {
-    if (!res || !res.ok) {
-      alert("Lỗi Telegram từ chối đơn: " + JSON.stringify(res));
+  function closeQrModal() {
+    if (payTimer) { clearInterval(payTimer); payTimer = null; }
+    document.getElementById("qrModal").style.display = "none";
+  }
+
+  function checkSePayViaTelegram(code, tbl, total, hasParking4k) {
+    fetch("https://" + "api.telegram.org/bot" + BOT_TOKEN + "/getUpdates?limit=25")
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res || !res.ok || !res.result) return;
+        for (var i = res.result.length - 1; i >= 0; i--) {
+          var m = res.result[i].message || res.result[i].channel_post;
+          if (!m || !m.text) continue;
+          if (m.text.toUpperCase().indexOf(code) !== -1) {
+            finalizePaidOrder(code, tbl, total, "QR_AUTO", hasParking4k);
+            return;
+          }
+        }
+      })
+      .catch(function () {});
+  }
+
+  function manualConfirmQr(code, tbl, total, hasParking4k) {
+    finalizePaidOrder(code, tbl, total, "QR_CONFIRM", hasParking4k);
+  }
+
+  function finalizePaidOrder(code, tbl, total, mode, hasParking4k) {
+    if (payTimer) { clearInterval(payTimer); payTimer = null; }
+    var timeStr = new Date().toTimeString().slice(0, 5);
+    pushOrderToCounter(code, tbl, total, mode, hasParking4k, "", timeStr);
+
+    var ticketHtml = hasParking4k
+      ? '<div class="ticket"><div style="font-weight:900;font-size:14px">🛵 VÉ GIỮ XE ONLINE ĐÃ THANH TOÁN</div><div style="font-size:13px;margin-top:3px">Mã vé: <b>#' + code.replace("CAFEORDER", "XE-") + '</b> • Lúc <b>' + timeStr + '</b></div><div style="font-size:11px;margin-top:4px">Chụp màn hình này đưa bảo vệ khi lấy xe!</div></div>'
+      : "";
+
+    document.getElementById("qrBody").innerHTML =
+      '<div style="font-size:38px">🎉</div>' +
+      '<div style="font-weight:900;font-size:17px;color:#047857;margin:4px 0">ĐÃ GỬI ĐƠN XUỐNG QUẦY PHA CHẾ!</div>' +
+      '<div style="font-size:13px;color:#334155">Vị trí: <b>' + tbl + '</b> • Số tiền: <b>' + total.toLocaleString("vi-VN") + 'đ</b><br/>Quán đang chuẩn bị món cho bạn ngay.</div>' +
+      ticketHtml +
+      '<button class="p-btn p-later" style="width:100%;margin-top:10px;padding:11px" onclick="closeQrModal()">Hoàn tất</button>';
+
+    cartsByTbl[tbl] = [];
+    renderCart();
+  }
+
+  var SHOP_LAT = 10.871285;
+  var SHOP_LNG = 106.764143;
+  var MAX_DIST_M = 100;
+
+  function calcDistMeters(lat1, lon1, lat2, lon2) {
+    var R = 6371000;
+    var dLat = (lat2 - lat1) * Math.PI / 180;
+    var dLon = (lon2 - lon1) * Math.PI / 180;
+    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+            Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function submitOffline(mode) {
+    var tbl = document.getElementById("tblSel").value;
+    var total = getCartTotal(tbl);
+    if ((cartsByTbl[tbl] || []).length === 0) return alert("Giỏ hàng của " + tbl + " đang trống!");
+
+    var btnCash = document.querySelector(".p-cash");
+    var btnLater = document.querySelector(".p-later");
+    btnCash.disabled = true;
+    btnLater.disabled = true;
+
+    function sendNow() {
+      btnCash.disabled = false;
+      btnLater.disabled = false;
+      var code = genOrderCode();
+      var timeStr = new Date().toTimeString().slice(0, 5);
+      pushOrderToCounter(code, tbl, total, mode, false, "", timeStr);
+      cartsByTbl[tbl] = [];
+      renderCart();
+      alert("✅ ĐÃ GỬI ĐƠN THÀNH CÔNG!\n\n• Vị trí: " + tbl + "\n• Tổng tiền: " + total.toLocaleString("vi-VN") + "đ\n• Hình thức: " + (mode === "CASH" ? "Trả tiền mặt tại quầy" : "Uống xong mới trả tiền") + "\n\nQuầy đã nhận đơn và đang pha chế!");
     }
-  })
-  .catch(function (err) {
-    alert("Lỗi mạng trên MatePad không gửi được đơn: " + err);
-  });
 
-  if (hasParking4k) {
+    if (!navigator.geolocation) {
+      sendNow();
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      function (pos) {
+        var dist = calcDistMeters(pos.coords.latitude, pos.coords.longitude, SHOP_LAT, SHOP_LNG);
+        if (dist > MAX_DIST_M) {
+          btnCash.disabled = false;
+          btnLater.disabled = false;
+          alert("⚠️ BẠN ĐANG Ở NGOÀI PHẠM VI QUÁN (" + Math.round(dist) + "m)!\n\nHình thức trả sau / trả tại quầy chỉ áp dụng cho khách đang ngồi tại quán (bán kính " + MAX_DIST_M + "m).\nNếu đặt từ xa, vui lòng chọn nút 'Quét QR Trả Trước'!");
+          return;
+        }
+        sendNow();
+      },
+      function () {
+        sendNow();
+      },
+      { enableHighAccuracy: true, timeout: 5000 }
+    );
+  }
+
+  function pushOrderToCounter(code, tbl, total, mode, hasParking4k, extra, timeStr) {
+    var cList = cartsByTbl[tbl] || [];
+    var packedItems = [];
+    for (var i = 0; i < cList.length; i++) {
+      var c = cList[i];
+      packedItems.push(c.name + "~" + (c.sz || "") + "~" + c.q + "~" + c.price);
+    }
+    var flatOrder = ["#KIOSK_ORDER", code, tbl, total, mode, hasParking4k ? 1 : 0, timeStr, packedItems.join(";")].join("|");
+
+    var base = "https://" + "api.telegram.org/bot" + BOT_TOKEN;
     fetch(base + "/sendMessage", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         chat_id: ADMIN_CHAT_ID,
-        text: "✅ VÉ XE ONLINE #" + code.replace("CAFEORDER", "XE-") + " | " + tbl + " | 4.000đ | " + timeStr
+        text: flatOrder
       })
+    })
+    .then(function (r) { return r.json(); })
+    .then(function (res) {
+      if (!res || !res.ok) alert("Lỗi gửi đơn về quầy: " + JSON.stringify(res));
+    })
+    .catch(function (err) {
+      alert("Lỗi mạng trên Kiosk: " + err);
     });
+
+    if (hasParking4k) {
+      fetch(base + "/sendMessage", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: ADMIN_CHAT_ID,
+          text: "🛵 VÉ XE ONLINE #" + code.replace("CAFEORDER", "XE-") + " | " + tbl + " | 4.000đ | " + timeStr
+        })
+      });
+    }
   }
-}
 
-
-function finishAndReset(paidTbl) {
-  if (pollTimer) clearInterval(pollTimer);
-  if (paidTbl) {
-    delete cartsByTbl[paidTbl];
-  } else {
-    cartsByTbl = {};
-  }
-
-  var selEl = document.getElementById("tblSel");
-    if (selEl && !selEl.disabled) selEl.value = "";
-    renderCart();
-  document.getElementById("qrModal").style.display = "none";
-}
-
-function resetIdle() {
-  if (idleTimer) clearTimeout(idleTimer);
-  idleTimer = setTimeout(function () { document.getElementById("qrModal").style.display = "none"; }, 60000);
-}
-
-init();
+  initTables();
+  parseMenu(RAW_MENU);
+  syncMenuFromTelegram();
+  setInterval(function () {
+    document.getElementById("clock").textContent = new Date().toTimeString().slice(0, 5);
+  }, 1000);
 </script>
 </body>
 </html>
