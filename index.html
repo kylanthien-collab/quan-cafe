@@ -11,14 +11,12 @@
   .guide-pill { background: #fef08a; color: #854d0e; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; }
   .main { display: flex; height: calc(100% - 42px); width: 100%; }
 
-  /* Cột 1: Nhóm món */
   .col-cat { width: 18%; background: #ffffff; border-right: 1px solid #d1d5db; display: flex; flex-direction: column; }
   .col-hdr { padding: 7px 6px; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .3px; text-align: center; background: #e5e7eb; color: #1f2937; border-bottom: 1px solid #d1d5db; }
   #catList { flex: 1; overflow-y: auto; padding: 6px; display: flex; flex-direction: column; gap: 5px; }
   .cat-btn { border: none; background: #f3f4f6; color: #1f2937; padding: 10px 8px; border-radius: 8px; text-align: left; font-weight: 700; font-size: 13px; cursor: pointer; }
   .cat-btn.active { background: #047857; color: #fff; }
 
-  /* Cột 2: Danh sách món & size */
   .col-menu { width: 51%; background: #f8fafc; border-right: 1px solid #d1d5db; display: flex; flex-direction: column; }
   #itemGrid { flex: 1; overflow-y: auto; padding: 8px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; align-content: start; }
   .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
@@ -27,7 +25,6 @@
   .sz-btn { flex: 1; border: none; background: #047857; color: #fff; padding: 8px 4px; border-radius: 7px; font-weight: 800; font-size: 12px; cursor: pointer; }
   .sz-btn.alt { background: #1d4ed8; }
 
-  /* Cột 3: Chọn bàn & Thanh toán */
   .col-cart { width: 31%; background: #fff; display: flex; flex-direction: column; padding: 6px; }
   .tbl-box { background: #fef3c7; border: 2px solid #f59e0b; border-radius: 10px; padding: 6px 8px; margin-bottom: 6px; }
   .tbl-lbl { font-size: 11px; font-weight: 900; color: #b45309; margin-bottom: 4px; display: block; }
@@ -108,16 +105,15 @@
   var BANK_BIN = "970403";
   var BANK_ACC = "060303772367";
   var BANK_NAME = "TRUONG NGOC TUAN";
-    var BOT_TOKEN = "8661912216:AAFudMYWIH2RPyly5ntwaPkxptxwtq4Suws";
+  var BOT_TOKEN = "8661912216:AAFudMYWIH2RPyly5ntwaPkxptxwtq4Suws";
   var ADMIN_CHAT_ID = "-5074195620";
 
   var RAW_MENU = [
     "### CÀ PHÊ ###",
-    "Cà phê đen | M:14, L:20",
-    "Cà phê sữa | M:16, L:22",
-    "Bạc xỉu | M:18, L:24",
-    "### TRÀ TRÁI CÂY ###",
-    "Trà đào cam sả | M:20, L:25"
+    "Cà phê kem muối | M:20, L:22",
+    "Cà phê sữa đá | M:18, L:20",
+    "Cà phê đen đá | M:15, L:18",
+    "Bạc xỉu | M:20, L:22"
   ].join("\n");
 
   var menuData = [];
@@ -205,7 +201,6 @@
         res.result.forEach(function (cmd) {
           if (/^m\d+$/.test(cmd.command)) chunks[cmd.command] = cmd.description;
         });
-        // Sắp xếp đúng theo số thứ tự m1, m2, ..., m10, m11, m12 (tránh xáo trộn thứ tự nhóm món)
         var keys = Object.keys(chunks).sort(function (a, b) {
           return parseInt(a.slice(1), 10) - parseInt(b.slice(1), 10);
         });
@@ -373,8 +368,7 @@
   }
 
   function checkSePayViaTelegram(code, tbl, total, hasParking4k) {
-    var sacomBotToken = "8661912216:AAFudMYWI6x0h8L_A97h-M1h2S8M_l8oX7U";
-    fetch("https://" + "api.telegram.org/bot" + sacomBotToken + "/getUpdates?limit=30")
+    fetch("https://" + "api.telegram.org/bot" + BOT_TOKEN + "/getUpdates?limit=30")
       .then(function (r) { return r.json(); })
       .then(function (res) {
         if (!res || !res.ok || !res.result) return;
