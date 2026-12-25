@@ -116,59 +116,8 @@
     "Cà phê đen | M:14, L:20",
     "Cà phê sữa | M:16, L:22",
     "Bạc xỉu | M:18, L:24",
-    "Cà phê muối | M:20, L:26",
-    "Cà phê kem phô mai | M:22, L:28",
-    "Cà phê dừa | M:22, L:28",
-    "Cacao sữa | M:20, L:26",
     "### TRÀ TRÁI CÂY ###",
-    "Trà đào cam sả | M:20, L:25",
-    "Trà vải | M:20, L:25",
-    "Trà dâu | M:20, L:25",
-    "Trà ổi hồng | M:20, L:25",
-    "Trà mãng cầu | M:22, L:28",
-    "Trà chanh giã tay | M:18, L:23",
-    "Trà tắc xí muội | M:16, L:20",
-    "### TRÀ SỮA ###",
-    "Trà sữa truyền thống | M:18, L:24",
-    "Trà sữa thái xanh | M:18, L:24",
-    "Trà sữa matcha | M:20, L:26",
-    "Trà sữa socola | M:20, L:26",
-    "Trà sữa khoai môn | M:20, L:26",
-    "Sữa tươi trân châu đường đen | M:22, L:28",
-    "### ĐÁ XAY & SINH TỐ ###",
-    "Matcha đá xay | M:25, L:30",
-    "Socola đá xay | M:25, L:30",
-    "Oreo đá xay | M:25, L:30",
-    "Sinh tố bơ | M:25, L:30",
-    "Sinh tố dâu | M:25, L:30",
-    "Sinh tố xoài | M:25, L:30",
-    "### NƯỚC ÉP & NƯỚC NGỌT ###",
-    "Nước ép cam | M:20, L:25",
-    "Nước ép dưa hấu | M:18, L:23",
-    "Nước ép thơm | M:18, L:23",
-    "Sting / Redbull / Coca / 7Up | M:15",
-    "Nước suối | M:10",
-    "### TOPPING +3K ###",
-    "Thêm Trân châu trắng | 3k:3",
-    "Thêm Thạch trái cây | 3k:3",
-    "Thêm Bánh plan | 3k:3",
-    "### TOPPING +5K ###",
-    "Thêm Trân châu đường đen | 5k:5",
-    "Thêm Kem phô mai | 5k:5",
-    "Thêm Kem muối | 5k:5",
-    "Thêm Trứng gà | 5k:5",
-    "Thêm Xúc xích | 5k:5",
-    "### THỨC ĂN ###",
-    "Mì ly - Modern | M:15",
-    "Mì ly - Hảo Hảo | M:15",
-    "Mì gói trứng | M:20",
-    "Mì gói trứng xúc xích | M:25",
-    "Bánh tráng trộn | M:18",
-    "### KHẨU VỊ ###",
-    "Ít đường (Ghi chú) | 0k:0",
-    "Ít đá (Ghi chú) | 0k:0",
-    "Không đường (Ghi chú) | 0k:0",
-    "Đá riêng (Ghi chú) | 0k:0"
+    "Trà đào cam sả | M:20, L:25"
   ].join("\n");
 
   var menuData = [];
@@ -178,6 +127,7 @@
   var payTimer = null;
   var activeOrderCode = "";
   var qrOpenedAt = 0;
+  var kioskSlotIdx = parseInt(localStorage.getItem("kiosk_slot_idx") || "0", 10) || 0;
 
   function initTables() {
     var sel = document.getElementById("tblSel");
@@ -255,10 +205,16 @@
         res.result.forEach(function (cmd) {
           if (/^m\d+$/.test(cmd.command)) chunks[cmd.command] = cmd.description;
         });
-        var keys = Object.keys(chunks).sort();
+        // Sắp xếp đúng theo số thứ tự m1, m2, ..., m10, m11, m12 (tránh xáo trộn thứ tự nhóm món)
+        var keys = Object.keys(chunks).sort(function (a, b) {
+          return parseInt(a.slice(1), 10) - parseInt(b.slice(1), 10);
+        });
         if (keys.length > 0) {
           var full = keys.map(function (k) { return chunks[k]; }).join("\n");
-          if (full.indexOf("###") !== -1) parseMenu(full);
+          if (full.indexOf("###") !== -1) {
+            localStorage.setItem("kiosk_cached_menu", full);
+            parseMenu(full);
+          }
         }
       })
       .catch(function () {});
@@ -536,39 +492,38 @@
       packedItems.push(c.name + "~" + (c.sz || "") + "~" + c.q + "~" + c.price);
     }
     var flatOrder = ["#KIOSK_ORDER", code, tbl, total, mode, hasParking4k ? 1 : 0, timeStr, packedItems.join(";")].join("|");
-
     var base = "https://" + "api.telegram.org/bot" + BOT_TOKEN;
-    fetch(base + "/sendMessage", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        chat_id: ADMIN_CHAT_ID,
-        text: flatOrder
-      })
-    })
-    .then(function (r) { return r.json(); })
-    .then(function (res) {
-      if (!res || !res.ok) alert("Lỗi gửi đơn về quầy: " + JSON.stringify(res));
-    })
-    .catch(function (err) {
-      alert("Lỗi mạng trên Kiosk: " + err);
-    });
+
+    var msgUrl = base + "/sendMessage?chat_id=" + encodeURIComponent(ADMIN_CHAT_ID) + "&text=" + encodeURIComponent(flatOrder);
+    fetch(msgUrl).catch(function () {});
 
     if (hasParking4k) {
-      fetch(base + "/sendMessage", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          chat_id: ADMIN_CHAT_ID,
-          text: "🛵 VÉ XE ONLINE #" + code.replace("CAFEORDER", "XE-") + " | " + tbl + " | 4.000đ | " + timeStr
-        })
-      });
+      var xeTxt = "🛵 VÉ XE ONLINE #" + code.replace("CAFEORDER", "XE-") + " | " + tbl + " | 4.000đ | " + timeStr;
+      fetch(base + "/sendMessage?chat_id=" + encodeURIComponent(ADMIN_CHAT_ID) + "&text=" + encodeURIComponent(xeTxt)).catch(function () {});
     }
+
+    kioskSlotIdx = (kioskSlotIdx % 5) + 1;
+    localStorage.setItem("kiosk_slot_idx", String(kioskSlotIdx));
+    var slotKey = "q" + kioskSlotIdx;
+
+    fetch(base + "/getMyCommands?language_code=ja")
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        var cmds = (res && res.ok && Array.isArray(res.result)) ? res.result.filter(function (x) { return x.command !== slotKey && /^q[1-5]$/.test(x.command); }) : [];
+        cmds.push({ command: slotKey, description: flatOrder.slice(0, 250) });
+        return fetch(base + "/setMyCommands", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ commands: cmds, language_code: "ja" })
+        });
+      })
+      .catch(function () {});
   }
 
   initTables();
-  parseMenu(RAW_MENU);
+  parseMenu(localStorage.getItem("kiosk_cached_menu") || RAW_MENU);
   syncMenuFromTelegram();
+  setInterval(syncMenuFromTelegram, 15000);
   setInterval(function () {
     document.getElementById("clock").textContent = new Date().toTimeString().slice(0, 5);
   }, 1000);
