@@ -177,6 +177,7 @@
   var lockedTable = "";
   var payTimer = null;
   var activeOrderCode = "";
+  var qrOpenedAt = 0;
 
   function initTables() {
     var sel = document.getElementById("tblSel");
@@ -374,9 +375,19 @@
     var tbl = document.getElementById("tblSel").value;
     var drinkTotal = getCartTotal(tbl);
     if (drinkTotal <= 0) return alert("Vui lòng chọn ít nhất 1 món có tính tiền trước khi quét QR!");
-    var hasParking4k = confirm("Bạn có muốn GỘP THÊM 4.000đ tiền giữ xe vào mã QR này luôn không?\n\n• Bấm OK = Gộp 4k xe (Tổng: " + (drinkTotal + 4000).toLocaleString("vi-VN") + "đ)\n• Bấm Hủy = Chỉ trả tiền nước (" + drinkTotal.toLocaleString("vi-VN") + "đ)");
-    var finalTotal = drinkTotal + (hasParking4k ? 4000 : 0);
+    var pInp = prompt(
+      "Bạn muốn GỘP THÊM BAO NHIÊU VÉ XE (4.000đ/xe) vào mã QR này?\n\n" +
+      "• Để 0 = Chỉ trả tiền nước (" + drinkTotal.toLocaleString("vi-VN") + "đ)\n" +
+      "• Nhập 1, 2, 3, 4... = Gộp thêm tiền xe cho cả nhóm",
+      "0"
+    );
+    if (pInp === null) return;
+    var parkQty = parseInt(pInp, 10) || 0;
+    if (parkQty < 0) parkQty = 0;
+    var hasParking4k = parkQty > 0;
+    var finalTotal = drinkTotal + (parkQty * 4000);
     activeOrderCode = genOrderCode();
+    qrOpenedAt = Math.floor(Date.now() / 1000) - 10;
 
     var qrUrl = "https://" + "img.vietqr.io/image/" + BANK_BIN + "-" + BANK_ACC + "-compact2.png?amount=" + finalTotal + "&addInfo=" + encodeURIComponent(activeOrderCode) + "&accountName=" + encodeURIComponent(BANK_NAME);
 
@@ -385,7 +396,7 @@
     modal.style.display = "flex";
     body.innerHTML =
       '<div style="font-weight:900;font-size:16px;color:#1e3a8a">QUÉT MÃ VIETQR THANH TOÁN</div>' +
-      '<div style="font-size:13px;margin:4px 0">Vị trí: <b>' + tbl + '</b> • Tổng: <b style="color:#dc2626;font-size:16px">' + finalTotal.toLocaleString("vi-VN") + 'đ</b></div>' +
+      '<div style="font-size:13px;margin:4px 0">Vị trí: <b>' + tbl + '</b>' + (parkQty > 0 ? (' • Kèm <b>' + parkQty + ' vé xe</b>') : '') + '<br/>Tổng: <b style="color:#dc2626;font-size:16px">' + finalTotal.toLocaleString("vi-VN") + 'đ</b></div>' +
       '<img class="qr-img" src="' + qrUrl + '" alt="VietQR" />' +
       '<div style="font-size:12px;background:#f1f5f9;padding:6px;border-radius:8px;margin-bottom:6px">Nội dung CK: <b>' + activeOrderCode + '</b></div>' +
       '<div style="font-size:12px;color:#047857;font-weight:700;margin-bottom:8px">⏳ Đang chờ ngân hàng báo nhận tiền tự động...</div>' +
@@ -406,14 +417,27 @@
   }
 
   function checkSePayViaTelegram(code, tbl, total, hasParking4k) {
-    fetch("https://" + "api.telegram.org/bot" + BOT_TOKEN + "/getUpdates?limit=25")
+    var sacomBotToken = "8661912216:AAFudMYWI6x0h8L_A97h-M1h2S8M_l8oX7U";
+    fetch("https://" + "api.telegram.org/bot" + sacomBotToken + "/getUpdates?limit=30")
       .then(function (r) { return r.json(); })
       .then(function (res) {
         if (!res || !res.ok || !res.result) return;
-        for (var i = res.result.length - 1; i >= 0; i--) {
-          var m = res.result[i].message || res.result[i].channel_post;
-          if (!m || !m.text) continue;
-          if (m.text.toUpperCase().indexOf(code) !== -1) {
+        var nowSec = Math.floor(Date.now() / 1000);
+        for (var i = 0; i < res.result.length; i++) {
+          var upd = res.result[i];
+          var uid = String(upd.update_id);
+          if (localStorage.getItem("kiosk_used_sacom_" + uid)) continue;
+
+          var m = upd.message || upd.channel_post;
+          if (!m || !m.text || !m.date) continue;
+          if (m.date < qrOpenedAt || (nowSec - m.date) > 180) continue;
+
+          var amtMatch = m.text.match(/PS:\s*\+?([\d,.]+)\s*VND/i) || m.text.match(/\+([\d,.]+)\s*VND/i);
+          if (!amtMatch) continue;
+          var incomingAmt = parseInt(amtMatch[1].replace(/[.,]/g, ""), 10) || 0;
+
+          if (incomingAmt === total) {
+            localStorage.setItem("kiosk_used_sacom_" + uid, code);
             finalizePaidOrder(code, tbl, total, "QR_AUTO", hasParking4k);
             return;
           }
