@@ -11,14 +11,15 @@
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: system-ui, -apple-system, sans-serif; }
   html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #f3f4f6; color: #111827; }
-  .topbar { height: 40px; background: #064e3b; color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; font-weight: 800; font-size: 13px; }
-  .guide-pill { background: #fef08a; color: #854d0e; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
-  .fs-btn { background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.4); color: #fff; border-radius: 6px; padding: 3px 8px; font-size: 11px; font-weight: 800; cursor: pointer; }
-  .main { display: flex; height: calc(100% - 40px); width: 100%; }
+  .topbar { height: 38px; background: #064e3b; color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; font-weight: 800; font-size: 13px; }
+  .anti-scam-bar { height: 24px; background: #fef2f2; border-bottom: 1.5px solid #ef4444; color: #991b1b; display: flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 800; padding: 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .guide-pill { background: #fef08a; color: #854d0e; padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+  .fs-btn { background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.4); color: #fff; border-radius: 6px; padding: 2px 8px; font-size: 11px; font-weight: 800; cursor: pointer; }
+  .main { display: flex; height: calc(100% - 62px); width: 100%; }
 
   /* Cột 1: Nhóm món */
   .col-cat { width: 18%; background: #ffffff; border-right: 1px solid #d1d5db; display: flex; flex-direction: column; }
-  .col-hdr { padding: 6px; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .3px; text-align: center; background: #e5e7eb; color: #1f2937; border-bottom: 1px solid #d1d5db; }
+  .col-hdr { padding: 5px 6px; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .3px; text-align: center; background: #e5e7eb; color: #1f2937; border-bottom: 1px solid #d1d5db; }
   #catList { flex: 1; overflow-y: auto; padding: 6px; display: flex; flex-direction: column; gap: 5px; }
   .cat-btn { border: none; background: #f3f4f6; color: #1f2937; padding: 10px 8px; border-radius: 8px; text-align: left; font-weight: 700; font-size: 13px; cursor: pointer; }
   .cat-btn.active { background: #047857; color: #fff; box-shadow: 0 2px 4px rgba(4,120,87,0.3); }
@@ -44,7 +45,7 @@
     border-bottom: 1px solid #eab308;
     text-align: center;
     padding: 5px 8px;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 900;
     animation: pulseScrollHint 1.1s infinite ease-in-out;
     cursor: pointer;
@@ -69,23 +70,21 @@
   .p-later { background: #047857; }
 
   #qrModal, #wifiGuardModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.72); z-index: 999; align-items: center; justify-content: center; padding: 12px; }
-  #qrBody, #wifiGuardBody { background: #fff; border-radius: 14px; padding: 14px; max-width: 380px; width: 100%; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
-  .qr-img { width: 200px; height: 200px; object-fit: contain; margin: 4px auto; display: block; }
+  #qrBody, #wifiGuardBody { background: #fff; border-radius: 14px; padding: 14px; max-width: 380px; width: 100%; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.3); max-height: 92vh; overflow-y: auto; }
+  .qr-img { width: 195px; height: 195px; object-fit: contain; margin: 4px auto; display: block; }
   .ticket { background: #ecfdf5; border: 2px dashed #059669; border-radius: 10px; padding: 10px; margin-top: 8px; color: #065f46; }
 
   @media (max-width: 768px) {
     .guide-pill { display: none; }
-    .main { flex-direction: column; overflow: hidden; height: calc(100% - 40px); }
-    /* Cố định cụm nút Chọn Nhóm Món trên cùng */
+    .main { flex-direction: column; overflow: hidden; height: calc(100% - 62px); }
+    /* Cố định vị trí khung Nhóm món, bên trong cuộn mượt đủ 12+ nhóm */
     .col-cat { width: 100%; border-right: none; position: sticky; top: 0; z-index: 25; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.08); flex-shrink: 0; }
-    #catList { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 5px 6px; overflow: visible; max-height: none; }
+    #catList { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 5px 6px; max-height: 106px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
     .cat-btn { padding: 7px 4px; font-size: 11.5px; text-align: center; white-space: normal; line-height: 1.15; border-radius: 7px; }
-    /* Khung danh sách món cuộn độc lập ở giữa + nhấp nháy nhắc còn món */
     .col-menu { width: 100%; border-right: none; flex: 1; min-height: 0; display: flex; flex-direction: column; padding-bottom: 205px; }
     #itemGrid { grid-template-columns: 1fr; flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 6px 8px 18px; }
     .sz-btn { padding: 9px 6px; font-size: 13px; }
     #moreItemsHint { position: fixed; bottom: 205px; left: 0; right: 0; }
-    /* Giỏ hàng cố định ở đáy màn hình */
     .col-cart { width: 100%; position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; border-top: 2px solid #047857; box-shadow: 0 -4px 12px rgba(0,0,0,0.15); max-height: 205px; padding: 5px 6px; }
     .tbl-box { padding: 4px 6px; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
     .tbl-lbl { margin-bottom: 0; white-space: nowrap; font-size: 10.5px; }
@@ -100,17 +99,18 @@
 <body>
 
 <div class="topbar">
-  <div>☕ SELF-ORDER CAFE</div>
+  <div>☕ LUCKY CAFE</div>
   <div class="guide-pill">1. CHỌN NHÓM ➔ 2. CHỌN MÓN ➔ 3. THANH TOÁN</div>
   <div style="display:flex;align-items:center;gap:6px">
     <button class="fs-btn" id="fsBtn" onclick="enterMaxScreen()">⛶ Toàn màn hình</button>
     <div id="clock"></div>
   </div>
 </div>
+<div class="anti-scam-bar">🛡️ CHỦ TK CHÍNH CHỦ: <u>NGUYỄN VĂN TRƯỜNG</u> (060906819258 - SACOMBANK)</div>
 
 <div class="main">
   <div class="col-cat">
-    <div class="col-hdr">1. Chọn nhóm món</div>
+    <div class="col-hdr">1. Chọn nhóm món (Vuốt xem thêm)</div>
     <div id="catList"></div>
   </div>
 
@@ -141,8 +141,8 @@
 
 <script>
   var BANK_BIN = "970403";
-  var BANK_ACC = "060303772367";
-  var BANK_NAME = "TRUONG NGOC TUAN";
+  var BANK_ACC = "060906819258";
+  var BANK_NAME = "NGUYEN VAN TRUONG";
   var BOT_TOKEN = "8661912216:AAFudMYWIH2RPyly5ntwaPkxptxwtq4Suws";
   var ADMIN_CHAT_ID = "-5074195620";
 
@@ -169,7 +169,6 @@
   var qrOpenedAt = 0;
   var kioskSlotIdx = parseInt(localStorage.getItem("kiosk_slot_idx") || "0", 10) || 0;
 
-  /* === BUNG TOÀN MÀN HÌNH MAX (ẨN THANH ĐỊA CHỈ & CÔNG CỤ VIA) === */
   function enterMaxScreen() {
     var el = document.documentElement;
     var rfs = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
@@ -183,7 +182,6 @@
     document.removeEventListener("touchstart", onceFs);
   }, { passive: true });
 
-  /* === KIỂM TRA NHẮC NHỞ NHẤP NHÁY KHI DANH SÁCH MÓN DÀI HƠN KHUNG === */
   function checkMoreItemsHint() {
     var grid = document.getElementById("itemGrid");
     var hint = document.getElementById("moreItemsHint");
@@ -383,6 +381,9 @@
     });
     document.getElementById("totTxt").textContent = getCartTotal(tbl).toLocaleString("vi-VN") + "đ";
   }
+  var selectedParkQty = 0;
+  var selectedPlates = [];
+
   function genOrderCode() {
     var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     var s = "CAFEORDER";
@@ -394,15 +395,116 @@
     var tbl = document.getElementById("tblSel").value;
     var drinkTotal = getCartTotal(tbl);
     if (drinkTotal <= 0) return alert("Vui lòng chọn ít nhất 1 món có tính tiền trước khi quét QR!");
-    var pInp = prompt(
-      "Bạn muốn GỘP THÊM BAO NHIÊU VÉ XE (4.000đ/xe) vào mã QR này?\n\n" +
-      "• Để 0 = Chỉ trả tiền nước (" + drinkTotal.toLocaleString("vi-VN") + "đ)\n" +
-      "• Nhập 1, 2, 3, 4... = Gộp thêm tiền xe cho cả nhóm",
-      "0"
-    );
-    if (pInp === null) return;
-    var parkQty = parseInt(pInp, 10) || 0;
-    if (parkQty < 0) parkQty = 0;
+    selectedParkQty = 0;
+    selectedPlates = [];
+    renderQrPreConfirm(tbl, drinkTotal);
+  }
+
+  function chgKioskParkQty(delta, tbl, drinkTotal) {
+    selectedParkQty += delta;
+    if (selectedParkQty < 0) selectedParkQty = 0;
+    if (selectedParkQty > 10) selectedParkQty = 10;
+    while (selectedPlates.length < selectedParkQty) selectedPlates.push("");
+    renderQrPreConfirm(tbl, drinkTotal);
+  }
+
+  function pickSavedPlate(idx, plateStr, tbl, drinkTotal) {
+    selectedPlates[idx] = plateStr;
+    renderQrPreConfirm(tbl, drinkTotal);
+  }
+
+  function savePlateToHistory(plateList) {
+    var hist = JSON.parse(localStorage.getItem("kiosk_my_plates") || "[]");
+    for (var i = 0; i < plateList.length; i++) {
+      var p = plateList[i].trim().toUpperCase();
+      if (p && hist.indexOf(p) === -1) hist.unshift(p);
+    }
+    localStorage.setItem("kiosk_my_plates", JSON.stringify(hist.slice(0, 6)));
+  }
+
+  function onPlateInput(idx, val) {
+    selectedPlates[idx] = val.toUpperCase();
+    var cleanList = selectedPlates.slice(0, selectedParkQty).map(function (x) { return x.trim(); }).filter(Boolean);
+    var lbl = document.getElementById("plateSummaryTxt");
+    if (lbl) {
+      lbl.innerHTML = cleanList.length > 0
+        ? ('✅ Đã ghi biển số: <b>' + cleanList.join(", ") + '</b> (Lưu sẵn cho lần sau)')
+        : '💡 <b>Mẹo VIP:</b> Nhập biển số xe <b>1 lần</b> để lưu danh sách — lần sau chạm là tự điền &amp; sắp tới <b>tự động mở cổng không cần lấy thẻ vé!</b>';
+    }
+  }
+  function renderQrPreConfirm(tbl, drinkTotal) {
+    var parkTotal = selectedParkQty * 4000;
+    var grandTotal = drinkTotal + parkTotal;
+    var modal = document.getElementById("qrModal");
+    var body = document.getElementById("qrBody");
+    modal.style.display = "flex";
+
+    var savedPlates = JSON.parse(localStorage.getItem("kiosk_my_plates") || "[]");
+    var platesHtml = "";
+
+    for (var i = 0; i < selectedParkQty; i++) {
+      var curVal = (selectedPlates[i] || "").replace(/"/g, "&quot;");
+      var chipsHtml = "";
+      if (savedPlates.length > 0) {
+        chipsHtml = '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;padding-left:60px">';
+        for (var h = 0; h < savedPlates.length; h++) {
+          chipsHtml += '<button type="button" onclick="pickSavedPlate(' + i + ',\'' + savedPlates[h] + '\',\'' + tbl + '\',' + drinkTotal + ')" style="border:1px solid #d97706;background:#fef3c7;color:#92400e;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:800;cursor:pointer">' + savedPlates[h] + '</button>';
+        }
+        chipsHtml += '</div>';
+      }
+      platesHtml +=
+        '<div style="display:flex;align-items:center;gap:6px;margin-top:6px">' +
+          '<span style="font-size:12px;font-weight:800;color:#92400e;min-width:54px">🛵 Xe ' + (i + 1) + ':</span>' +
+          '<input type="text" value="' + curVal + '" placeholder="Không bắt buộc (VD: 59X3-123.45)" oninput="onPlateInput(' + i + ', this.value)" ' +
+            'style="flex:1;padding:7px 8px;border:1.5px solid #f59e0b;border-radius:8px;font-weight:900;font-size:13.5px;text-transform:uppercase;background:#fff" />' +
+        '</div>' + chipsHtml;
+    }
+
+    var cleanList = selectedPlates.slice(0, selectedParkQty).map(function (x) { return x.trim(); }).filter(Boolean);
+    var summaryLine = selectedParkQty > 0
+      ? ('<div id="plateSummaryTxt" style="font-size:12px;font-weight:700;color:#065f46;margin-top:6px;background:#ecfdf5;border:1px dashed #10b981;padding:6px 8px;border-radius:7px;line-height:1.35">' +
+          (cleanList.length > 0
+            ? ('✅ Đã ghi biển số: <b>' + cleanList.join(", ") + '</b> (Lưu sẵn cho lần sau)')
+            : '💡 <b>Mẹo VIP:</b> Nhập biển số xe <b>1 lần</b> để lưu danh sách — lần sau chạm là tự điền &amp; sắp tới <b>tự động mở cổng không cần lấy thẻ vé!</b>') +
+        '</div>')
+      : "";
+
+    body.innerHTML =
+      '<div style="font-weight:900;font-size:16px;color:#064e3b;margin-bottom:8px">🧾 XÁC NHẬN THANH TOÁN (' + tbl.toUpperCase() + ')</div>' +
+      '<div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:12px;padding:10px;text-align:left;margin-bottom:10px">' +
+        '<div style="display:flex;justify-content:space-between;font-size:14px;padding:4px 0;border-bottom:1px dashed #cbd5e1">' +
+          '<span>☕ Tiền nước:</span><b>' + drinkTotal.toLocaleString("vi-VN") + 'đ</b>' +
+        '</div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:8px 0;border-bottom:1px dashed #cbd5e1">' +
+          '<div>🛵 Tiền xe (4k/xe):<br/><small style="color:#b45309;font-weight:800">4.000đ x ' + selectedParkQty + ' xe = ' + parkTotal.toLocaleString("vi-VN") + 'đ</small></div>' +
+          '<div style="display:flex;align-items:center;gap:8px">' +
+            '<button onclick="chgKioskParkQty(-1,\'' + tbl + '\',' + drinkTotal + ')" style="width:32px;height:32px;border-radius:8px;border:1.5px solid #94a3b8;background:#fff;font-size:18px;font-weight:900;cursor:pointer">-</button>' +
+            '<b style="font-size:16px;min-width:20px;text-align:center">' + selectedParkQty + '</b>' +
+            '<button onclick="chgKioskParkQty(1,\'' + tbl + '\',' + drinkTotal + ')" style="width:32px;height:32px;border-radius:8px;border:none;background:#d97706;color:#fff;font-size:18px;font-weight:900;cursor:pointer">+</button>' +
+          '</div>' +
+        '</div>' +
+        platesHtml +
+        summaryLine +
+        '<div style="display:flex;justify-content:space-between;align-items:center;font-size:17px;padding-top:8px;margin-top:6px;border-top:1px solid #e2e8f0;color:#dc2626">' +
+          '<b>💰 TỔNG CỘNG:</b><b>' + grandTotal.toLocaleString("vi-VN") + 'đ</b>' +
+        '</div>' +
+      '</div>' +
+      '<div style="display:flex;gap:8px">' +
+        '<button class="p-btn p-later" style="flex:1;padding:12px 8px;font-size:13.5px" onclick="proceedShowVietQr(\'' + tbl + '\',' + drinkTotal + ')">✅ TRẢ ' + grandTotal.toLocaleString("vi-VN") + 'đ' + (selectedParkQty > 0 ? ' + VÉ XE' : '') + '</button>' +
+        '<button class="p-btn" style="background:#64748b;padding:12px 14px" onclick="closeQrModal()">Hủy</button>' +
+      '</div>';
+  }
+  function proceedShowVietQr(tbl, drinkTotal) {
+    var parkQty = selectedParkQty;
+    var plateList = [];
+    if (parkQty > 0) {
+      for (var i = 0; i < parkQty; i++) {
+        var pl = (selectedPlates[i] || "").trim().toUpperCase();
+        if (pl) plateList.push(pl);
+      }
+      if (plateList.length > 0) savePlateToHistory(plateList);
+    }
+    var plateStr = plateList.join(", ");
     var hasParking4k = parkQty > 0;
     var finalTotal = drinkTotal + (parkQty * 4000);
     activeOrderCode = genOrderCode();
@@ -414,19 +516,26 @@
     var body = document.getElementById("qrBody");
     modal.style.display = "flex";
     body.innerHTML =
-      '<div style="font-weight:900;font-size:16px;color:#1e3a8a">QUÉT MÃ VIETQR THANH TOÁN</div>' +
-      '<div style="font-size:13px;margin:4px 0">Vị trí: <b>' + tbl + '</b>' + (parkQty > 0 ? (' • Kèm <b>' + parkQty + ' vé xe</b>') : '') + '<br/>Tổng: <b style="color:#dc2626;font-size:16px">' + finalTotal.toLocaleString("vi-VN") + 'đ</b></div>' +
+      '<div style="font-weight:900;font-size:15px;color:#1e3a8a">QUÉT MÃ VIETQR THANH TOÁN</div>' +
+      '<div style="font-size:11.5px;background:#fef2f2;color:#991b1b;border:1px solid #fca5a5;padding:4px 6px;border-radius:6px;margin:4px 0;font-weight:800">' +
+        'Chủ TK: <b>NGUYỄN VĂN TRƯỜNG</b> • <b>' + BANK_ACC + '</b> (Sacombank)' +
+      '</div>' +
+      '<div style="font-size:13px;margin:4px 0;background:#f8fafc;padding:6px;border-radius:8px">' +
+        'Vị trí: <b>' + tbl + '</b> • Nước: <b>' + drinkTotal.toLocaleString("vi-VN") + 'đ</b>' +
+        (parkQty > 0 ? ('<br/>🛵 Kèm <b>' + parkQty + ' vé xe (' + (parkQty * 4000).toLocaleString("vi-VN") + 'đ)</b>' + (plateStr ? (' • Biển số: <b style="color:#d97706">' + plateStr + '</b>') : '')) : '') +
+        '<br/>Tổng CK: <b style="color:#dc2626;font-size:17px">' + finalTotal.toLocaleString("vi-VN") + 'đ</b>' +
+      '</div>' +
       '<img class="qr-img" src="' + qrUrl + '" alt="VietQR" />' +
       '<div style="font-size:12px;background:#f1f5f9;padding:6px;border-radius:8px;margin-bottom:6px">Nội dung CK: <b>' + activeOrderCode + '</b></div>' +
       '<div style="font-size:12px;color:#047857;font-weight:700;margin-bottom:8px">⏳ Đang chờ ngân hàng báo nhận tiền tự động...</div>' +
       '<div style="display:flex;gap:8px">' +
-        '<button class="p-btn p-later" style="flex:1" onclick="manualConfirmQr(\'' + activeOrderCode + '\',\'' + tbl + '\',' + finalTotal + ',' + hasParking4k + ')">✅ Tôi đã chuyển xong</button>' +
+        '<button class="p-btn p-later" style="flex:1" onclick="manualConfirmQr(\'' + activeOrderCode + '\',\'' + tbl + '\',' + finalTotal + ',' + hasParking4k + ',\'' + plateStr.replace(/'/g, "") + '\')">✅ Tôi đã chuyển xong</button>' +
         '<button class="p-btn" style="background:#64748b;padding:9px 14px" onclick="closeQrModal()">Đóng</button>' +
       '</div>';
 
     if (payTimer) clearInterval(payTimer);
     payTimer = setInterval(function () {
-      checkSePayViaTelegram(activeOrderCode, tbl, finalTotal, hasParking4k);
+      checkSePayViaTelegram(activeOrderCode, tbl, finalTotal, hasParking4k, plateStr);
     }, 3000);
   }
 
@@ -435,7 +544,7 @@
     document.getElementById("qrModal").style.display = "none";
   }
 
-  function checkSePayViaTelegram(code, tbl, total, hasParking4k) {
+  function checkSePayViaTelegram(code, tbl, total, hasParking4k, plateStr) {
     fetch("https://" + "api.telegram.org/bot" + BOT_TOKEN + "/getUpdates?limit=30")
       .then(function (r) { return r.json(); })
       .then(function (res) {
@@ -451,24 +560,24 @@
           var incomingAmt = parseInt(amtMatch[1].replace(/[.,]/g, ""), 10) || 0;
           if (incomingAmt === total) {
             localStorage.setItem("kiosk_used_sacom_" + uid, code);
-            finalizePaidOrder(code, tbl, total, "QR_AUTO", hasParking4k);
+            finalizePaidOrder(code, tbl, total, "QR_AUTO", hasParking4k, plateStr);
             return;
           }
         }
       }).catch(function () {});
   }
 
-  function manualConfirmQr(code, tbl, total, hasParking4k) {
-    finalizePaidOrder(code, tbl, total, "QR_CONFIRM", hasParking4k);
+  function manualConfirmQr(code, tbl, total, hasParking4k, plateStr) {
+    finalizePaidOrder(code, tbl, total, "QR_CONFIRM", hasParking4k, plateStr);
   }
 
-  function finalizePaidOrder(code, tbl, total, mode, hasParking4k) {
+  function finalizePaidOrder(code, tbl, total, mode, hasParking4k, plateStr) {
     if (payTimer) { clearInterval(payTimer); payTimer = null; }
     var timeStr = new Date().toTimeString().slice(0, 5);
-    pushOrderToCounter(code, tbl, total, mode, hasParking4k, "", timeStr);
+    pushOrderToCounter(code, tbl, total, mode, hasParking4k, plateStr || "", timeStr);
 
     var ticketHtml = hasParking4k
-      ? '<div class="ticket"><div style="font-weight:900;font-size:14px">🛵 VÉ GIỮ XE ONLINE ĐÃ THANH TOÁN</div><div style="font-size:13px;margin-top:3px">Mã vé: <b>#' + code.replace("CAFEORDER", "XE-") + '</b> • Lúc <b>' + timeStr + '</b></div><div style="font-size:11px;margin-top:4px">Chụp màn hình này đưa bảo vệ khi lấy xe!</div></div>'
+      ? '<div class="ticket"><div style="font-weight:900;font-size:14px">🛵 VÉ GIỮ XE ONLINE ĐÃ THANH TOÁN</div><div style="font-size:13px;margin-top:3px">Mã vé: <b>#' + code.replace("CAFEORDER", "XE-") + '</b> • Lúc <b>' + timeStr + '</b></div>' + (plateStr ? ('<div style="font-size:14px;font-weight:900;color:#b45309;margin-top:4px;background:#fef3c7;padding:4px;border-radius:6px">Biển số: ' + plateStr + '</div>') : '') + '<div style="font-size:11px;margin-top:4px">Chụp màn hình vé này hoặc mang thẻ xe lại quầy để nhân viên xác nhận!</div></div>'
       : "";
 
     document.getElementById("qrBody").innerHTML =
@@ -481,7 +590,6 @@
     cartsByTbl[tbl] = [];
     renderCart();
   }
-  /* === XÁC THỰC 2 TẦNG: WI-FI QUÁN (Lucky_Khachcafe) + GPS 100M === */
   function calcDistMeters(lat1, lon1, lat2, lon2) {
     var R = 6371000;
     var dLat = (lat2 - lat1) * Math.PI / 180;
@@ -518,7 +626,7 @@
     var m = document.getElementById("wifiGuardModal");
     var b = document.getElementById("wifiGuardBody");
     var wifiQrData = "WIFI:T:WPA;S:" + SHOP_WIFI_SSID + ";P:" + SHOP_WIFI_PASS + ";;";
-    var wifiQrImg = "https://" + "https://qrserver.com" + encodeURIComponent(wifiQrData);
+    var wifiQrImg = "https://api." + "qrserver." + "com/v1/create-qr-code/?size=160x160&data=" + encodeURIComponent(wifiQrData);
 
     m.style.display = "flex";
     b.innerHTML =
@@ -612,13 +720,13 @@
       var c = cList[i];
       packedItems.push(c.name + "~" + (c.sz || "") + "~" + c.q + "~" + c.price);
     }
-    var flatOrder = ["#KIOSK_ORDER", code, tbl, total, mode, hasParking4k ? 1 : 0, timeStr, packedItems.join(";")].join("|");
+    var flatOrder = ["#KIOSK_ORDER", code, tbl, total, mode, hasParking4k ? 1 : 0, timeStr, packedItems.join(";"), extra || ""].join("|");
     var base = "https://" + "api.telegram.org/bot" + BOT_TOKEN;
 
     fetch(base + "/sendMessage?chat_id=" + encodeURIComponent(ADMIN_CHAT_ID) + "&text=" + encodeURIComponent(flatOrder)).catch(function () {});
 
     if (hasParking4k) {
-      var xeTxt = "🛵 VÉ XE ONLINE #" + code.replace("CAFEORDER", "XE-") + " | " + tbl + " | 4.000đ | " + timeStr;
+      var xeTxt = "🛵 VÉ XE ONLINE #" + code.replace("CAFEORDER", "XE-") + " | " + tbl + (extra ? (" | Biển số: " + extra) : "") + " | 4.000đ | " + timeStr;
       fetch(base + "/sendMessage?chat_id=" + encodeURIComponent(ADMIN_CHAT_ID) + "&text=" + encodeURIComponent(xeTxt)).catch(function () {});
     }
 
