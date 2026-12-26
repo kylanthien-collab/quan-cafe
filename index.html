@@ -508,7 +508,7 @@
     var hasParking4k = parkQty > 0;
     var finalTotal = drinkTotal + (parkQty * 4000);
     activeOrderCode = genOrderCode();
-    qrOpenedAt = Math.floor(Date.now() / 1000) - 10;
+    qrOpenedAt = Math.floor(Date.now() / 1000);
 
     var qrUrl = "https://" + "img.vietqr.io/image/" + BANK_BIN + "-" + BANK_ACC + "-compact2.png?amount=" + finalTotal + "&addInfo=" + encodeURIComponent(activeOrderCode) + "&accountName=" + encodeURIComponent(BANK_NAME);
 
@@ -544,6 +544,18 @@
     document.getElementById("qrModal").style.display = "none";
   }
 
+    function isValidSacomMatch(msgText, msgDate, code, total) {
+    if (!msgText || !msgDate || msgDate < qrOpenedAt) return false;
+    var amtMatch = msgText.match(/PS:\s*\+?([\d,.]+)\s*VND/i) || msgText.match(/\+([\d,.]+)\s*VND/i);
+    if (!amtMatch) return false;
+    var incomingAmt = parseInt(amtMatch[1].replace(/[.,]/g, ""), 10) || 0;
+    if (incomingAmt !== total) return false;
+    // Ưu tiên khớp đúng mã nội dung CK (CAFEORDER...), hoặc giao dịch phát sinh SAU khi bấm mở QR
+    var upperTxt = msgText.toUpperCase();
+    if (upperTxt.indexOf("CAFEORDER") !== -1 && upperTxt.indexOf(code) === -1) return false;
+    return true;
+  }
+
   function checkSePayViaTelegram(code, tbl, total, hasParking4k, plateStr) {
     fetch("https://" + "api.telegram.org/bot" + BOT_TOKEN + "/getUpdates?limit=30")
       .then(function (r) { return r.json(); })
@@ -554,11 +566,8 @@
           var upd = res.result[i], uid = String(upd.update_id);
           if (localStorage.getItem("kiosk_used_sacom_" + uid)) continue;
           var m = upd.message || upd.channel_post;
-          if (!m || !m.text || !m.date || m.date < qrOpenedAt || (nowSec - m.date) > 180) continue;
-          var amtMatch = m.text.match(/PS:\s*\+?([\d,.]+)\s*VND/i) || m.text.match(/\+([\d,.]+)\s*VND/i);
-          if (!amtMatch) continue;
-          var incomingAmt = parseInt(amtMatch[1].replace(/[.,]/g, ""), 10) || 0;
-          if (incomingAmt === total) {
+          if (!m || !m.text || !m.date || (nowSec - m.date) > 180) continue;
+          if (isValidSacomMatch(m.text, m.date, code, total)) {
             localStorage.setItem("kiosk_used_sacom_" + uid, code);
             finalizePaidOrder(code, tbl, total, "QR_AUTO", hasParking4k, plateStr);
             return;
@@ -568,7 +577,32 @@
   }
 
   function manualConfirmQr(code, tbl, total, hasParking4k, plateStr) {
-    finalizePaidOrder(code, tbl, total, "QR_CONFIRM", hasParking4k, plateStr);
+    var btn = document.querySelector("#qrBody .p-later");
+    if (btn) { btn.disabled = true; btn.textContent = "⏳ Đang kiểm tra ngân hàng..."; }
+    fetch("https://" + "api.telegram.org/bot" + BOT_TOKEN + "/getUpdates?limit=30")
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (btn) { btn.disabled = false; btn.textContent = "✅ Tôi đã chuyển xong"; }
+        if (res && res.ok && Array.isArray(res.result)) {
+          var nowSec = Math.floor(Date.now() / 1000);
+          for (var i = 0; i < res.result.length; i++) {
+            var upd = res.result[i], uid = String(upd.update_id);
+            if (localStorage.getItem("kiosk_used_sacom_" + uid)) continue;
+            var m = upd.message || upd.channel_post;
+            if (!m || !m.text || !m.date || (nowSec - m.date) > 180) continue;
+            if (isValidSacomMatch(m.text, m.date, code, total)) {
+              localStorage.setItem("kiosk_used_sacom_" + uid, code);
+              finalizePaidOrder(code, tbl, total, "QR_AUTO", hasParking4k, plateStr);
+              return;
+            }
+          }
+        }
+        alert("⚠️ NGÂN HÀNG CHƯA BÁO NHẬN ĐƯỢC " + total.toLocaleString("vi-VN") + "đ!\n\nVui lòng chuyển khoản đúng mã QR phía trên (hoặc đợi 5-10 giây sau khi chuyển rồi bấm lại).");
+      })
+      .catch(function () {
+        if (btn) { btn.disabled = false; btn.textContent = "✅ Tôi đã chuyển xong"; }
+        alert("⚠️ Lỗi kết nối mạng, chưa kiểm tra được ngân hàng!");
+      });
   }
 
   function finalizePaidOrder(code, tbl, total, mode, hasParking4k, plateStr) {
