@@ -517,9 +517,10 @@
     modal.style.display = "flex";
     body.innerHTML =
       '<div style="font-weight:900;font-size:15px;color:#1e3a8a">QUÉT MÃ VIETQR THANH TOÁN</div>' +
-      '<div style="font-size:11.5px;background:#fef2f2;color:#991b1b;border:1px solid #fca5a5;padding:4px 6px;border-radius:6px;margin:4px 0;font-weight:800">' +
-        'Chủ TK: <b>NGUYỄN VĂN TRƯỜNG</b> • <b>' + BANK_ACC + '</b> (Sacombank)' +
+      '<div style="background:#fef2f2;border:2px solid #dc2626;color:#991b1b;padding:8px 6px;border-radius:10px;margin:6px 0;font-size:16px;font-weight:900;text-align:center;line-height:1.35;">' +
+        'CHỦ TK: NGUYỄN VĂN TRƯỜNG<br/><span style="font-size:21px;color:#1e3a8a;letter-spacing:0.5px;">' + BANK_ACC + '</span><br/><span style="font-size:13px;color:#475569;">(NGÂN HÀNG SACOMBANK)</span>' +
       '</div>' +
+
       '<div style="font-size:13px;margin:4px 0;background:#f8fafc;padding:6px;border-radius:8px">' +
         'Vị trí: <b>' + tbl + '</b> • Nước: <b>' + drinkTotal.toLocaleString("vi-VN") + 'đ</b>' +
         (parkQty > 0 ? ('<br/>🛵 Kèm <b>' + parkQty + ' vé xe (' + (parkQty * 4000).toLocaleString("vi-VN") + 'đ)</b>' + (plateStr ? (' • Biển số: <b style="color:#d97706">' + plateStr + '</b>') : '')) : '') +
