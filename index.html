@@ -561,7 +561,7 @@ if (typeof pushOrderToCounter === "function") {
   }
 
   function checkSePayViaTelegram(code, tbl, total, hasParking4k, plateStr) {
-    fetch("https://" + "api.telegram.org/bot" + BOT_TOKEN + "/getUpdates?limit=30")
+fetch("https://" + "api.telegram.org/bot" + BOT_TOKEN + "/getUpdates?limit=50&offset=-50")
       .then(function (r) { return r.json(); })
       .then(function (res) {
         if (!res || !res.ok || !res.result) return;
@@ -583,7 +583,7 @@ if (typeof pushOrderToCounter === "function") {
   function manualConfirmQr(code, tbl, total, hasParking4k, plateStr) {
     var btn = document.querySelector("#qrBody .p-later");
     if (btn) { btn.disabled = true; btn.textContent = "⏳ Đang kiểm tra ngân hàng..."; }
-    fetch("https://" + "api.telegram.org/bot" + BOT_TOKEN + "/getUpdates?limit=30")
+fetch("https://" + "api.telegram.org/bot" + BOT_TOKEN + "/getUpdates?limit=50&offset=-50")
       .then(function (r) { return r.json(); })
       .then(function (res) {
         if (btn) { btn.disabled = false; btn.textContent = "✅ Tôi đã chuyển xong"; }
@@ -601,7 +601,7 @@ if (typeof pushOrderToCounter === "function") {
             }
           }
         }
-        alert("⚠️ NGÂN HÀNG CHƯA BÁO NHẬN ĐƯỢC " + total.toLocaleString("vi-VN") + "đ!\n\nVui lòng chuyển khoản đúng mã QR phía trên (hoặc đợi 5-10 giây sau khi chuyển rồi bấm lại).");
+alert("⏳ HỆ THỐNG ĐANG ĐỐI SOÁT GIAO DỊCH " + total.toLocaleString("vi-VN") + "đ!\n\nNếu bạn đã chuyển khoản thành công, đơn hàng đang tự động chuyển thẳng xuống quầy pha chế — bạn có thể bấm Đóng mà không cần chuyển lại nhé!");
       })
       .catch(function () {
         if (btn) { btn.disabled = false; btn.textContent = "✅ Tôi đã chuyển xong"; }
