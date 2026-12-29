@@ -509,10 +509,6 @@
     var finalTotal = drinkTotal + (parkQty * 4000);
     activeOrderCode = genOrderCode();
     qrOpenedAt = Math.floor(Date.now() / 1000);
-var curTimeStr = new Date().toTimeString().slice(0, 5);
-if (typeof pushOrderToCounter === "function") {
-  pushOrderToCounter(activeOrderCode, tbl, finalTotal, "PENDING_CK", hasParking4k, plateStr, curTimeStr);
-}
     var qrUrl = "https://" + "img.vietqr.io/image/" + BANK_BIN + "-" + BANK_ACC + "-compact2.png?amount=" + finalTotal + "&addInfo=" + encodeURIComponent(activeOrderCode) + "&accountName=" + encodeURIComponent(BANK_NAME);
 
     var modal = document.getElementById("qrModal");
