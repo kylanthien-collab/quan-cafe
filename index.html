@@ -576,29 +576,39 @@ var RAW_MENU = [
     var finalTotal = drinkTotal + (parkQty * 4000);
     activeOrderCode = genOrderCode();
     qrOpenedAt = Math.floor(Date.now() / 1000);
-  // Gửi trước gói chờ CK_WAIT| để MatePad Hub (?hub=1) giữ sẵn danh sách món (A56 sẽ bỏ qua gói này)
+  // Gửi trước gói chờ CK_WAIT| qua kênh Command của Telegram để MatePad Hub (?hub=1) luôn đọc được 100%
   try {
     var curCart = (typeof cartsByTbl !== "undefined" && cartsByTbl[tbl]) ? cartsByTbl[tbl] : [];
     var waitItems = curCart.map(function (it) {
-      return [it.name, it.size || "M", it.qty || 1, it.price || 0];
+      return [it.name, it.sz || "M", it.q || 1, it.price || 0];
     });
-
     var pQty = typeof parkQty !== "undefined" ? Number(parkQty) || 0 : 0;
-    var waitPayload = JSON.stringify({
-      code: activeOrderCode,
-      tbl: tbl,
-      total: finalTotal,
-      pQty: pQty,
-      plate: typeof plateStr !== "undefined" ? plateStr : "",
-      ts: qrOpenedAt,
-      it: waitItems
-    });
-    fetch("https://" + "api.telegram.org/bot" + BOT_TOKEN + "/sendMessage", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chat_id: CHAT_ID, text: "CK_WAIT|" + waitPayload })
-    }).catch(function () {});
+    var waitCompact = [
+      activeOrderCode,
+      tbl,
+      finalTotal,
+      pQty > 0 ? 1 : 0,
+      typeof plateStr !== "undefined" ? plateStr : "",
+      waitItems.map(function (r) { return r[0] + "~" + r[1] + "~" + r[2] + "~" + r[3]; }).join(";")
+    ].join("|");
+
+    var wSlot = "w" + ((Math.floor(Math.random() * 5)) + 1);
+    var baseApi = "https://" + "api.telegram.org/bot" + BOT_TOKEN;
+    fetch(baseApi + "/getMyCommands?language_code=vi")
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        var cmds = (res && res.ok && Array.isArray(res.result))
+          ? res.result.filter(function (x) { return x.command !== wSlot && /^w[1-5]$/.test(x.command); })
+          : [];
+        cmds.push({ command: wSlot, description: waitCompact.slice(0, 250) });
+        return fetch(baseApi + "/setMyCommands", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ commands: cmds, language_code: "vi" })
+        });
+      }).catch(function () {});
   } catch (eWait) {}
+
     var qrUrl = "https://" + "img.vietqr.io/image/" + BANK_BIN + "-" + BANK_ACC + "-compact2.png?amount=" + finalTotal + "&addInfo=" + encodeURIComponent(activeOrderCode) + "&accountName=" + encodeURIComponent(BANK_NAME);
 
     var modal = document.getElementById("qrModal");
@@ -885,7 +895,6 @@ alert("⏳ HỆ THỐNG ĐANG ĐỐI SOÁT GIAO DỊCH " + total.toLocaleString(
 (function () {
   var isHubMode = (window.location.search || "").indexOf("hub=1") !== -1;
 
-  // 1. NẾU LÀ MATEPAD HUB (?hub=1): Hiển thị huy hiệu Hub và quét đối soát siêu tốc mỗi 1.5 giây
   if (isHubMode) {
     window.addEventListener("load", function () {
       var badge = document.createElement("div");
@@ -896,93 +905,116 @@ alert("⏳ HỆ THỐNG ĐANG ĐỐI SOÁT GIAO DỊCH " + total.toLocaleString(
 
     setInterval(function () {
       if (typeof BOT_TOKEN === "undefined" || !BOT_TOKEN) return;
-      fetch("https://" + "api.telegram.org/bot" + BOT_TOKEN + "/getUpdates?limit=60&offset=-60")
-        .then(function (r) { return r.json(); })
-        .then(function (res) {
-          if (!res || !res.ok || !Array.isArray(res.result)) return;
-          var waitMap = JSON.parse(localStorage.getItem("hub_ck_wait_map") || "{}");
-          var sacomMsgs = [];
+      var baseApi = "https://" + "api.telegram.org/bot" + BOT_TOKEN;
 
-          for (var i = 0; i < res.result.length; i++) {
-            var upd = res.result[i];
+      Promise.all([
+        fetch(baseApi + "/getMyCommands?language_code=vi").then(function (r) { return r.json(); }).catch(function () { return null; }),
+        fetch(baseApi + "/getUpdates?limit=60&offset=-60").then(function (r) { return r.json(); }).catch(function () { return null; })
+      ]).then(function (results) {
+        var cmdRes = results[0];
+        var updRes = results[1];
+        var waitMap = JSON.parse(localStorage.getItem("hub_ck_wait_map") || "{}");
+
+        if (cmdRes && cmdRes.ok && Array.isArray(cmdRes.result)) {
+          cmdRes.result.forEach(function (c) {
+            if (!c || !c.description) return;
+            var parts = c.description.split("|");
+            var code = parts[0];
+            if (code && code.indexOf("CAFEORDER") === 0 && !localStorage.getItem("hub_done_" + code)) {
+              waitMap[code] = {
+                code: code,
+                tbl: parts[1] || "Mang về",
+                total: Number(parts[2]) || 0,
+                hasP4k: parts[3] === "1",
+                plate: parts[4] || "",
+                rawItemsStr: parts[5] || ""
+              };
+            }
+          });
+        }
+
+        var sacomMsgs = [];
+        if (updRes && updRes.ok && Array.isArray(updRes.result)) {
+          for (var i = 0; i < updRes.result.length; i++) {
+            var upd = updRes.result[i];
             var m = upd.message || upd.channel_post;
-            if (!m || !m.text) continue;
-            if (m.text.indexOf("CK_WAIT|") === 0) {
-              try {
-                var wObj = JSON.parse(m.text.slice("CK_WAIT|".length));
-                if (wObj && wObj.code && !localStorage.getItem("hub_done_" + wObj.code)) {
-                  waitMap[wObj.code] = wObj;
-                }
-              } catch (e) {}
-            } else if (m.text.indexOf("CAFEORDER") !== -1 && (m.text.indexOf("+") !== -1 || m.text.indexOf("VND") !== -1)) {
+            if (m && m.text && m.text.indexOf("CAFEORDER") !== -1 && (m.text.indexOf("+") !== -1 || m.text.indexOf("VND") !== -1)) {
               sacomMsgs.push({ uid: String(upd.update_id), text: m.text, date: m.date });
             }
           }
+        }
 
-          for (var codeKey in waitMap) {
-            if (localStorage.getItem("hub_done_" + codeKey)) {
+        for (var codeKey in waitMap) {
+          if (localStorage.getItem("hub_done_" + codeKey)) {
+            delete waitMap[codeKey];
+            continue;
+          }
+          var orderInfo = waitMap[codeKey];
+          for (var j = 0; j < sacomMsgs.length; j++) {
+            var sm = sacomMsgs[j];
+            if (localStorage.getItem("hub_used_uid_" + sm.uid)) continue;
+            if (typeof isValidSacomMatch === "function" && isValidSacomMatch(sm.text, sm.date, orderInfo.code, orderInfo.total)) {
+              localStorage.setItem("hub_done_" + orderInfo.code, "1");
+              localStorage.setItem("hub_used_uid_" + sm.uid, orderInfo.code);
               delete waitMap[codeKey];
-              continue;
-            }
-            var orderInfo = waitMap[codeKey];
-            for (var j = 0; j < sacomMsgs.length; j++) {
-              var sm = sacomMsgs[j];
-              if (localStorage.getItem("hub_used_uid_" + sm.uid)) continue;
-              if (typeof isValidSacomMatch === "function" && isValidSacomMatch(sm.text, sm.date, orderInfo.code, orderInfo.total)) {
-                localStorage.setItem("hub_done_" + orderInfo.code, "1");
-                localStorage.setItem("hub_used_uid_" + sm.uid, orderInfo.code);
-                delete waitMap[codeKey];
 
-                var backupCart = (typeof cartsByTbl !== "undefined" && cartsByTbl[orderInfo.tbl]) ? JSON.parse(JSON.stringify(cartsByTbl[orderInfo.tbl])) : [];
-                if (typeof cartsByTbl !== "undefined") {
-                  cartsByTbl[orderInfo.tbl] = (orderInfo.it || []).map(function (row) {
-                    return { name: row[0], size: row[1], qty: row[2], price: row[3] };
-                  });
-                }
-                if (typeof pushOrderToCounter === "function") {
-                  pushOrderToCounter(orderInfo.code, orderInfo.tbl, orderInfo.total, "QR_AUTO", orderInfo.pQty || 0, orderInfo.plate || "", new Date().toTimeString().slice(0, 5));
-                }
-                if (typeof cartsByTbl !== "undefined") cartsByTbl[orderInfo.tbl] = backupCart;
-
-
-                fetch("https://" + "api.telegram.org/bot" + BOT_TOKEN + "/sendMessage", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ chat_id: CHAT_ID, text: "PAID_OK|" + orderInfo.code })
-                }).catch(function () {});
-                break;
+              var backupCart = (typeof cartsByTbl !== "undefined" && cartsByTbl[orderInfo.tbl]) ? JSON.parse(JSON.stringify(cartsByTbl[orderInfo.tbl])) : [];
+              if (typeof cartsByTbl !== "undefined") {
+                var parsedList = [];
+                (orderInfo.rawItemsStr || "").split(";").forEach(function (seg) {
+                  if (!seg) return;
+                  var f = seg.split("~");
+                  parsedList.push({ name: f[0], sz: f[1] || "M", q: Number(f[2]) || 1, price: Number(f[3]) || 0 });
+                });
+                cartsByTbl[orderInfo.tbl] = parsedList;
               }
+              if (typeof pushOrderToCounter === "function") {
+                pushOrderToCounter(orderInfo.code, orderInfo.tbl, orderInfo.total, "QR_AUTO", orderInfo.hasP4k, orderInfo.plate, new Date().toTimeString().slice(0, 5));
+              }
+              if (typeof cartsByTbl !== "undefined") cartsByTbl[orderInfo.tbl] = backupCart;
+
+              fetch(baseApi + "/setMyCommands", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  commands: [{ command: "ok", description: orderInfo.code }],
+                  language_code: "ko"
+                })
+              }).catch(function () {});
+              break;
             }
           }
-          localStorage.setItem("hub_ck_wait_map", JSON.stringify(waitMap));
-        }).catch(function () {});
-    }, 1500);
+        }
+        localStorage.setItem("hub_ck_wait_map", JSON.stringify(waitMap));
+      });
+    }, 2000);
   }
 
-  // 2. NẾU LÀ ĐIỆN THOẠI SINH VIÊN: Hứng luôn tín hiệu PAID_OK| từ MatePad Hub
   setInterval(function () {
     if (isHubMode || typeof activeOrderCode === "undefined" || !activeOrderCode) return;
     var modal = document.getElementById("qrModal");
     if (!modal || modal.style.display === "none") return;
 
-    fetch("https://" + "api.telegram.org/bot" + BOT_TOKEN + "/getUpdates?limit=30&offset=-30")
+    fetch("https://" + "api.telegram.org/bot" + BOT_TOKEN + "/getMyCommands?language_code=ko")
       .then(function (r) { return r.json(); })
       .then(function (res) {
         if (!res || !res.ok || !Array.isArray(res.result)) return;
-        for (var i = res.result.length - 1; i >= 0; i--) {
-          var m = res.result[i].message || res.result[i].channel_post;
-          if (m && m.text === "PAID_OK|" + activeOrderCode) {
+        for (var i = 0; i < res.result.length; i++) {
+          if (res.result[i] && res.result[i].description === activeOrderCode) {
             if (typeof closeQrModal === "function") closeQrModal();
-            if (typeof cartsByTbl !== "undefined" && typeof lockedTable !== "undefined") { cartsByTbl[lockedTable] = []; if (typeof renderCart === "function") renderCart(); }
-
+            if (typeof cartsByTbl !== "undefined" && typeof lockedTable !== "undefined") {
+              cartsByTbl[lockedTable] = [];
+              if (typeof renderCart === "function") renderCart();
+            }
             activeOrderCode = "";
             alert("✅ THANH TOÁN THÀNH CÔNG!\nĐơn hàng của bạn đã được chuyển thẳng xuống quầy pha chế. Cảm ơn bạn!");
             break;
           }
         }
       }).catch(function () {});
-  }, 2000);
+  }, 2500);
 })();
 </script>
+
 </body>
 </html>
