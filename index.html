@@ -576,6 +576,30 @@ var RAW_MENU = [
     var finalTotal = drinkTotal + (parkQty * 4000);
     activeOrderCode = genOrderCode();
     qrOpenedAt = Math.floor(Date.now() / 1000);
+  // Gửi trước gói chờ CK_WAIT| để MatePad Hub (?hub=1) giữ sẵn danh sách món (A56 sẽ bỏ qua gói này)
+  try {
+    var waitItems = [];
+    for (var k in cart) {
+      if (cart[k] && cart[k].qty > 0) {
+        waitItems.push([cart[k].name, cart[k].size || "M", cart[k].qty, cart[k].price]);
+      }
+    }
+    var pQty = typeof parkQty !== "undefined" ? Number(parkQty) || 0 : 0;
+    var waitPayload = JSON.stringify({
+      code: activeOrderCode,
+      tbl: tbl,
+      total: finalTotal,
+      pQty: pQty,
+      plate: typeof plateStr !== "undefined" ? plateStr : "",
+      ts: qrOpenedAt,
+      it: waitItems
+    });
+    fetch("https://" + "api.telegram.org/bot" + BOT_TOKEN + "/sendMessage", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: CHAT_ID, text: "CK_WAIT|" + waitPayload })
+    }).catch(function () {});
+  } catch (eWait) {}
     var qrUrl = "https://" + "img.vietqr.io/image/" + BANK_BIN + "-" + BANK_ACC + "-compact2.png?amount=" + finalTotal + "&addInfo=" + encodeURIComponent(activeOrderCode) + "&accountName=" + encodeURIComponent(BANK_NAME);
 
     var modal = document.getElementById("qrModal");
@@ -856,6 +880,109 @@ alert("⏳ HỆ THỐNG ĐANG ĐỐI SOÁT GIAO DỊCH " + total.toLocaleString(
     document.getElementById("clock").textContent = new Date().toTimeString().slice(0, 5);
   }, 1000);
   window.addEventListener("resize", checkMoreItemsHint);
+</script>
+<script>
+/* === ĐỘNG CƠ MATEPAD HUB ĐỐI SOÁT TRUNG TÂM (?hub=1) & ĐỒNG BỘ ĐIỆN THOẠI SV === */
+(function () {
+  var isHubMode = (window.location.search || "").indexOf("hub=1") !== -1;
+
+  // 1. NẾU LÀ MATEPAD HUB (?hub=1): Hiển thị huy hiệu Hub và quét đối soát siêu tốc mỗi 1.5 giây
+  if (isHubMode) {
+    window.addEventListener("load", function () {
+      var badge = document.createElement("div");
+      badge.style.cssText = "position:fixed;bottom:8px;right:8px;background:#0f766e;color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px;z-index:99999;box-shadow:0 2px 6px rgba(0,0,0,.25);pointer-events:none;";
+      badge.textContent = "🟢 MATEPAD HUB: ĐANG ĐỐI SOÁT";
+      document.body.appendChild(badge);
+    });
+
+    setInterval(function () {
+      if (typeof BOT_TOKEN === "undefined" || !BOT_TOKEN) return;
+      fetch("https://" + "api.telegram.org/bot" + BOT_TOKEN + "/getUpdates?limit=60&offset=-60")
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (!res || !res.ok || !Array.isArray(res.result)) return;
+          var waitMap = JSON.parse(localStorage.getItem("hub_ck_wait_map") || "{}");
+          var sacomMsgs = [];
+
+          for (var i = 0; i < res.result.length; i++) {
+            var upd = res.result[i];
+            var m = upd.message || upd.channel_post;
+            if (!m || !m.text) continue;
+            if (m.text.indexOf("CK_WAIT|") === 0) {
+              try {
+                var wObj = JSON.parse(m.text.slice("CK_WAIT|".length));
+                if (wObj && wObj.code && !localStorage.getItem("hub_done_" + wObj.code)) {
+                  waitMap[wObj.code] = wObj;
+                }
+              } catch (e) {}
+            } else if (m.text.indexOf("CAFEORDER") !== -1 && (m.text.indexOf("+") !== -1 || m.text.indexOf("VND") !== -1)) {
+              sacomMsgs.push({ uid: String(upd.update_id), text: m.text, date: m.date });
+            }
+          }
+
+          for (var codeKey in waitMap) {
+            if (localStorage.getItem("hub_done_" + codeKey)) {
+              delete waitMap[codeKey];
+              continue;
+            }
+            var orderInfo = waitMap[codeKey];
+            for (var j = 0; j < sacomMsgs.length; j++) {
+              var sm = sacomMsgs[j];
+              if (localStorage.getItem("hub_used_uid_" + sm.uid)) continue;
+              if (typeof isValidSacomMatch === "function" && isValidSacomMatch(sm.text, sm.date, orderInfo.code, orderInfo.total)) {
+                localStorage.setItem("hub_done_" + orderInfo.code, "1");
+                localStorage.setItem("hub_used_uid_" + sm.uid, orderInfo.code);
+                delete waitMap[codeKey];
+
+                var backupCart = typeof cart !== "undefined" ? JSON.parse(JSON.stringify(cart)) : {};
+                if (typeof cart !== "undefined") {
+                  cart = {};
+                  (orderInfo.it || []).forEach(function (row, idx) {
+                    cart["hub_" + idx] = { name: row[0], size: row[1], qty: row[2], price: row[3] };
+                  });
+                }
+                if (typeof pushOrderToCounter === "function") {
+                  pushOrderToCounter(orderInfo.code, orderInfo.tbl, orderInfo.total, "QR_AUTO", orderInfo.pQty || 0, orderInfo.plate || "", new Date().toTimeString().slice(0, 5));
+                }
+                if (typeof cart !== "undefined") cart = backupCart;
+
+                fetch("https://" + "api.telegram.org/bot" + BOT_TOKEN + "/sendMessage", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ chat_id: CHAT_ID, text: "PAID_OK|" + orderInfo.code })
+                }).catch(function () {});
+                break;
+              }
+            }
+          }
+          localStorage.setItem("hub_ck_wait_map", JSON.stringify(waitMap));
+        }).catch(function () {});
+    }, 1500);
+  }
+
+  // 2. NẾU LÀ ĐIỆN THOẠI SINH VIÊN: Hứng luôn tín hiệu PAID_OK| từ MatePad Hub
+  setInterval(function () {
+    if (isHubMode || typeof activeOrderCode === "undefined" || !activeOrderCode) return;
+    var modal = document.getElementById("qrModal");
+    if (!modal || modal.style.display === "none") return;
+
+    fetch("https://" + "api.telegram.org/bot" + BOT_TOKEN + "/getUpdates?limit=30&offset=-30")
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res || !res.ok || !Array.isArray(res.result)) return;
+        for (var i = res.result.length - 1; i >= 0; i--) {
+          var m = res.result[i].message || res.result[i].channel_post;
+          if (m && m.text === "PAID_OK|" + activeOrderCode) {
+            if (typeof closeQrModal === "function") closeQrModal();
+            if (typeof cart !== "undefined") { cart = {}; if (typeof renderCart === "function") renderCart(); }
+            activeOrderCode = "";
+            alert("✅ THANH TOÁN THÀNH CÔNG!\nĐơn hàng của bạn đã được chuyển thẳng xuống quầy pha chế. Cảm ơn bạn!");
+            break;
+          }
+        }
+      }).catch(function () {});
+  }, 2000);
+})();
 </script>
 </body>
 </html>
