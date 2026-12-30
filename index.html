@@ -578,12 +578,11 @@ var RAW_MENU = [
     qrOpenedAt = Math.floor(Date.now() / 1000);
   // Gửi trước gói chờ CK_WAIT| để MatePad Hub (?hub=1) giữ sẵn danh sách món (A56 sẽ bỏ qua gói này)
   try {
-    var waitItems = [];
-    for (var k in cart) {
-      if (cart[k] && cart[k].qty > 0) {
-        waitItems.push([cart[k].name, cart[k].size || "M", cart[k].qty, cart[k].price]);
-      }
-    }
+    var curCart = (typeof cartsByTbl !== "undefined" && cartsByTbl[tbl]) ? cartsByTbl[tbl] : [];
+    var waitItems = curCart.map(function (it) {
+      return [it.name, it.size || "M", it.qty || 1, it.price || 0];
+    });
+
     var pQty = typeof parkQty !== "undefined" ? Number(parkQty) || 0 : 0;
     var waitPayload = JSON.stringify({
       code: activeOrderCode,
@@ -934,17 +933,17 @@ alert("⏳ HỆ THỐNG ĐANG ĐỐI SOÁT GIAO DỊCH " + total.toLocaleString(
                 localStorage.setItem("hub_used_uid_" + sm.uid, orderInfo.code);
                 delete waitMap[codeKey];
 
-                var backupCart = typeof cart !== "undefined" ? JSON.parse(JSON.stringify(cart)) : {};
-                if (typeof cart !== "undefined") {
-                  cart = {};
-                  (orderInfo.it || []).forEach(function (row, idx) {
-                    cart["hub_" + idx] = { name: row[0], size: row[1], qty: row[2], price: row[3] };
+                var backupCart = (typeof cartsByTbl !== "undefined" && cartsByTbl[orderInfo.tbl]) ? JSON.parse(JSON.stringify(cartsByTbl[orderInfo.tbl])) : [];
+                if (typeof cartsByTbl !== "undefined") {
+                  cartsByTbl[orderInfo.tbl] = (orderInfo.it || []).map(function (row) {
+                    return { name: row[0], size: row[1], qty: row[2], price: row[3] };
                   });
                 }
                 if (typeof pushOrderToCounter === "function") {
                   pushOrderToCounter(orderInfo.code, orderInfo.tbl, orderInfo.total, "QR_AUTO", orderInfo.pQty || 0, orderInfo.plate || "", new Date().toTimeString().slice(0, 5));
                 }
-                if (typeof cart !== "undefined") cart = backupCart;
+                if (typeof cartsByTbl !== "undefined") cartsByTbl[orderInfo.tbl] = backupCart;
+
 
                 fetch("https://" + "api.telegram.org/bot" + BOT_TOKEN + "/sendMessage", {
                   method: "POST",
@@ -974,7 +973,8 @@ alert("⏳ HỆ THỐNG ĐANG ĐỐI SOÁT GIAO DỊCH " + total.toLocaleString(
           var m = res.result[i].message || res.result[i].channel_post;
           if (m && m.text === "PAID_OK|" + activeOrderCode) {
             if (typeof closeQrModal === "function") closeQrModal();
-            if (typeof cart !== "undefined") { cart = {}; if (typeof renderCart === "function") renderCart(); }
+            if (typeof cartsByTbl !== "undefined" && typeof lockedTable !== "undefined") { cartsByTbl[lockedTable] = []; if (typeof renderCart === "function") renderCart(); }
+
             activeOrderCode = "";
             alert("✅ THANH TOÁN THÀNH CÔNG!\nĐơn hàng của bạn đã được chuyển thẳng xuống quầy pha chế. Cảm ơn bạn!");
             break;
