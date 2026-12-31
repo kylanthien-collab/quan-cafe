@@ -576,6 +576,9 @@ var RAW_MENU = [
     var finalTotal = drinkTotal + (parkQty * 4000);
     activeOrderCode = genOrderCode();
     qrOpenedAt = Math.floor(Date.now() / 1000);
+    if (typeof pushOrderToCounter === "function") {
+  pushOrderToCounter(activeOrderCode, tbl, finalTotal, "PENDING_QR", parkQty > 0, plateStr, new Date().toTimeString().slice(0, 5));
+}
   // Gửi trước gói chờ CK_WAIT| qua kênh Command của Telegram để MatePad Hub (?hub=1) luôn đọc được 100%
   try {
     var curCart = (typeof cartsByTbl !== "undefined" && cartsByTbl[tbl]) ? cartsByTbl[tbl] : [];
@@ -1015,6 +1018,5 @@ alert("⏳ HỆ THỐNG ĐANG ĐỐI SOÁT GIAO DỊCH " + total.toLocaleString(
   }, 2500);
 })();
 </script>
-
 </body>
 </html>
