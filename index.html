@@ -580,7 +580,7 @@ var RAW_MENU = [
   pushOrderToCounter(activeOrderCode, tbl, finalTotal, "PENDING_QR", parkQty > 0, plateStr, new Date().toTimeString().slice(0, 5));
 }
 
-    var qrUrl = "https://" + "img.vietqr.io/image/" + BANK_BIN + "-" + BANK_ACC + "-compact2.png?amount=" + finalTotal + "&addInfo=" + encodeURIComponent(activeOrderCode) + "&accountName=" + encodeURIComponent(BANK_NAME);
+    var qrUrl = "https://" + "img.vietqr.io/image/" + BANK_BIN + "-" + BANK_ACC + "-qr_only.png?amount=" + finalTotal + "&addInfo=" + encodeURIComponent(activeOrderCode) + "&accountName=" + encodeURIComponent(BANK_NAME);
 
     var modal = document.getElementById("qrModal");
     var body = document.getElementById("qrBody");
