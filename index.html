@@ -561,17 +561,6 @@ var RAW_MENU = [
         '<button class="p-btn" style="background:#64748b;padding:12px 14px" onclick="closeQrModal()">Hủy</button>' +
       '</div>';
   }
-function shareQrToBank(url, code) {
-  if (navigator.share) {
-    navigator.share({
-      title: "Thanh toán Lucky Cafe - " + code,
-      text: "Chuyển khoản Sacombank - STK: 060906819258 - Nội dung: " + code,
-      url: url
-    }).catch(function () {});
-  } else {
-    alert("Bạn hãy nhấn giữ ngón tay trực tiếp vào mã QR phía trên (2 giây) → chọn [Chia sẻ hình ảnh] sang App Ngân hàng nhé!");
-  }
-}
 
   function proceedShowVietQr(tbl, drinkTotal) {
     var parkQty = selectedParkQty;
@@ -610,8 +599,8 @@ function shareQrToBank(url, code) {
       '</div>' +
     '<img class="qr-img" src="' + qrUrl + '" alt="VietQR" />' +
 
-    '<div style="background:#eff6ff;border:1.5px dashed #2563eb;color:#1e40af;padding:7px 8px;border-radius:8px;margin:6px 0;font-size:12.5px;font-weight:800;line-height:1.4;">👆 Mẹo nhanh: Nhấn giữ mã QR (2 giây) → chọn <b>Mở App Ngân hàng / Quét mã QR / Chia sẻ</b> để thanh toán ngay (không cần chụp màn hình)!</div>' +
-    '<button type="button" onclick="shareQrToBank(\'' + qrUrl + '\', \'' + activeOrderCode + '\')" style="width:100%;background:#2563eb;color:#fff;border:none;border-radius:8px;padding:9px 10px;font-size:13px;font-weight:900;margin-bottom:6px;cursor:pointer;box-shadow:0 2px 5px rgba(37,99,235,.3);">📲 Chạm để mở thẳng App Ngân hàng</button>' +
+    '<div style="background:#eff6ff;border:1.5px dashed #2563eb;color:#1e40af;padding:7px 8px;border-radius:8px;margin:6px 0;font-size:12px;font-weight:800;line-height:1.45;">👆 <b>Mẹo thanh toán nhanh:</b><br>• <b>iPhone:</b> Nhấn giữ mã QR (2 giây) → chọn <b>Mở trong App Ngân hàng</b>.<br>• <b>Android:</b> Nhấn giữ mã QR → chọn <b>Google Ống kính</b> hoặc <b>Tải ảnh</b> để quét!</div>' +
+
 
       '<div style="font-size:12px;background:#f1f5f9;padding:6px;border-radius:8px;margin-bottom:6px">Nội dung CK: <b>' + activeOrderCode + '</b></div>' +
       '<div style="font-size:12px;color:#047857;font-weight:700;margin-bottom:8px">⏳ Đang chờ ngân hàng báo nhận tiền tự động...</div>' +
