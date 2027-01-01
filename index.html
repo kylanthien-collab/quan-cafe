@@ -562,30 +562,14 @@ var RAW_MENU = [
       '</div>';
   }
 function shareQrToBank(url, code) {
-  try {
-    var img = document.querySelector("#qrBody .qr-img");
-    if (!img) { alert("Không tìm thấy mã QR!"); return; }
-    var c = document.createElement("canvas");
-    c.width = img.naturalWidth || 400;
-    c.height = img.naturalHeight || 400;
-    var ctx = c.getContext("2d");
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, c.width, c.height);
-    ctx.drawImage(img, 0, 0, c.width, c.height);
-    c.toBlob(function (blob) {
-      if (!blob) {
-        alert("Bạn hãy nhấn giữ vào mã QR phía trên (2 giây) → chọn [Chia sẻ hình ảnh] sang App Ngân hàng nhé!");
-        return;
-      }
-      var file = new File([blob], code + ".png", { type: "image/png" });
-      if (navigator.share) {
-        navigator.share({ files: [file], title: "Thanh toán Lucky Cafe" }).catch(function () {});
-      } else {
-        alert("Trình duyệt này chưa hỗ trợ mở tự động — bạn hãy nhấn giữ vào mã QR (2 giây) → chọn [Chia sẻ hình ảnh] sang App Ngân hàng nhé!");
-      }
-    }, "image/png");
-  } catch (e) {
-    alert("Bạn hãy nhấn giữ vào mã QR phía trên (2 giây) → chọn [Chia sẻ hình ảnh] sang App Ngân hàng nhé!");
+  if (navigator.share) {
+    navigator.share({
+      title: "Thanh toán Lucky Cafe - " + code,
+      text: "Chuyển khoản Sacombank - STK: 060906819258 - Nội dung: " + code,
+      url: url
+    }).catch(function () {});
+  } else {
+    alert("Bạn hãy nhấn giữ ngón tay trực tiếp vào mã QR phía trên (2 giây) → chọn [Chia sẻ hình ảnh] sang App Ngân hàng nhé!");
   }
 }
 
@@ -624,7 +608,7 @@ function shareQrToBank(url, code) {
         (parkQty > 0 ? ('<br/>🛵 Kèm <b>' + parkQty + ' vé xe (' + (parkQty * 4000).toLocaleString("vi-VN") + 'đ)</b>' + (plateStr ? (' • Biển số: <b style="color:#d97706">' + plateStr + '</b>') : '')) : '') +
         '<br/>Tổng CK: <b style="color:#dc2626;font-size:17px">' + finalTotal.toLocaleString("vi-VN") + 'đ</b>' +
       '</div>' +
-    '<img class="qr-img" crossorigin="anonymous" src="' + qrUrl + '" alt="VietQR" />' +
+    '<img class="qr-img" src="' + qrUrl + '" alt="VietQR" />' +
 
     '<div style="background:#eff6ff;border:1.5px dashed #2563eb;color:#1e40af;padding:7px 8px;border-radius:8px;margin:6px 0;font-size:12.5px;font-weight:800;line-height:1.4;">👆 Mẹo nhanh: Nhấn giữ mã QR (2 giây) → chọn <b>Mở App Ngân hàng / Quét mã QR / Chia sẻ</b> để thanh toán ngay (không cần chụp màn hình)!</div>' +
     '<button type="button" onclick="shareQrToBank(\'' + qrUrl + '\', \'' + activeOrderCode + '\')" style="width:100%;background:#2563eb;color:#fff;border:none;border-radius:8px;padding:9px 10px;font-size:13px;font-weight:900;margin-bottom:6px;cursor:pointer;box-shadow:0 2px 5px rgba(37,99,235,.3);">📲 Chạm để mở thẳng App Ngân hàng</button>' +
